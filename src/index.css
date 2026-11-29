@@ -1,0 +1,109 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-xuan-bg text-xuan-ink font-serif antialiased;
+    background-image:
+      radial-gradient(circle at 20% 15%, rgba(213, 197, 170, 0.28) 0%, transparent 45%),
+      radial-gradient(circle at 80% 85%, rgba(168, 147, 115, 0.22) 0%, transparent 50%),
+      repeating-linear-gradient(
+        0deg,
+        rgba(139, 125, 107, 0.025) 0px,
+        rgba(139, 125, 107, 0.025) 1px,
+        transparent 1px,
+        transparent 4px
+      );
+    touch-action: manipulation;
+  }
+}
+
+/* 宣紙古籍雙線裝幀框 */
+.manuscript-frame {
+  position: relative;
+  background-color: #FAF6EE;
+  border: 1.5px solid #B9A484;
+  box-shadow:
+    inset 0 0 0 4px #FAF6EE,
+    inset 0 0 0 5px rgba(185, 164, 132, 0.55),
+    0 10px 30px rgba(43, 35, 29, 0.08);
+}
+
+/* 硃砂古印章樣式 */
+.cinnabar-stamp {
+  border: 2.5px solid #A63429;
+  color: #A63429;
+  background: rgba(166, 52, 41, 0.06);
+  box-shadow: inset 0 0 0 1px rgba(166, 52, 41, 0.35);
+  font-weight: 900;
+  letter-spacing: 0.15em;
+}
+
+.jade-stamp {
+  border: 2.5px solid #295B46;
+  color: #295B46;
+  background: rgba(41, 91, 70, 0.07);
+  box-shadow: inset 0 0 0 1px rgba(41, 91, 70, 0.35);
+  font-weight: 900;
+  letter-spacing: 0.12em;
+}
+
+/* 直書書法點綴 */
+.vertical-rl {
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in {
+  animation: fadeIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes stampDrop {
+  0% {
+    opacity: 0;
+    transform: scale(2.1) rotate(-12deg);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(0.92) rotate(-6deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(-6deg);
+  }
+}
+
+.animate-stamp-drop {
+  animation: stampDrop 0.45s cubic-bezier(0.18, 0.89, 0.32, 1.28) forwards;
+}
+
+/* 自訂捲軸（墨韻宣紙配色） */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #EFE7D8;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #C4B091;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #9E8766;
+}
