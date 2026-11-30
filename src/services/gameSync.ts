@@ -48,6 +48,35 @@ const memoryStateCache: Map<string, GameState> = new Map();
 // 防止 Host 寫入期間被舊的 in-flight GET 輪詢覆寫之序號鎖
 let hostMutationEpoch = 0;
 
+// 追蹤各房間是否已至少完成一次雲端 meta 同步（防止慢速網路下手機端誤用本機預設 version 導致被踢出）
+const cloudSyncedRooms: Set<string> = new Set();
+
+export function hasSyncedCloudMeta(roomCode: string): boolean {
+  return !isFirebaseActive() || cloudSyncedRooms.has(roomCode);
+}
+
+// 輕量自動重試寫入（最多嘗試 3 次，吸收教室百人同時送出時偶發之 Wi-Fi 封包遺失）
+async function fetchWithRetry(
+  url: string,
+  options: RequestInit,
+  maxAttempts: number = 3
+): Promise<Response> {
+  let lastErr: unknown;
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    try {
+      const res = await fetch(url, options);
+      if (res.ok) return res;
+      lastErr = new Error(`HTTP ${res.status}`);
+    } catch (err) {
+      lastErr = err;
+    }
+    if (attempt < maxAttempts) {
+      await new Promise((r) => setTimeout(r, attempt * 350));
+    }
+  }
+  throw lastErr;
+}
+
 function notifySubscribers(roomCode: string, state: GameState) {
   memoryStateCache.set(roomCode, state);
   const subscribers = localSubscribers.get(roomCode);
@@ -214,6 +243,7 @@ export function subscribeToRoom(
           if (!res.ok || isCancelled) return;
           const meta = await res.json();
           if (meta && !isCancelled) {
+            cloudSyncedRooms.add(roomCode);
             const current = getLatestRoomState(roomCode);
             const merged: GameState = {
               ...current,
@@ -451,19 +481,19 @@ export async function registerPlayerInRoom(
   const baseUrl = getFirebaseBaseUrl();
   if (baseUrl) {
     try {
-      await fetch(`${baseUrl}/rooms/${roomCode}/players/${player.id}.json`, {
+      await fetchWithRetry(`${baseUrl}/rooms/${roomCode}/players/${player.id}.json`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(player),
       });
     } catch (err) {
-      console.error('Firebase REST 註冊食客失敗：', err);
+      console.error('Firebase REST 註冊食客失敗（已重試 3 次）：', err);
     }
   }
 }
 
 /**
- * 觀眾端送出某道菜的多選食材擺盤（原子路徑 PUT，零覆蓋風險）
+ * 觀眾端送出某道菜的多選食材擺盤（原子路徑 PUT + 自動重試，零覆蓋風險）
  */
 export async function submitPlateSelection(
   roomCode: string,
@@ -494,7 +524,7 @@ export async function submitPlateSelection(
   const baseUrl = getFirebaseBaseUrl();
   if (baseUrl) {
     try {
-      await fetch(
+      await fetchWithRetry(
         `${baseUrl}/rooms/${roomCode}/submissions/${dishId}/${playerId}.json`,
         {
           method: 'PUT',
@@ -503,7 +533,7 @@ export async function submitPlateSelection(
         }
       );
     } catch (err) {
-      console.error('Firebase REST 送出擺盤失敗：', err);
+      console.error('Firebase REST 送出擺盤失敗（已重試 3 次）：', err);
     }
   }
 }

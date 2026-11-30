@@ -4,6 +4,7 @@ import { ANCIENT_RECIPES } from '../data/recipes';
 import {
   registerPlayerInRoom,
   submitPlateSelection,
+  hasSyncedCloudMeta,
 } from '../services/gameSync';
 import {
   Check,
@@ -68,8 +69,14 @@ export const PlayerView: React.FC<PlayerViewProps> = ({ state, roomCode }) => {
   useEffect(() => {
     const savedVersionNum = Number(localStorage.getItem(SESSION_VERSION_KEY) || '0');
     const currentVersionNum = Number(state.sessionVersion || 1);
+    const synced = hasSyncedCloudMeta(roomCode);
 
-    if (savedVersionNum > 0 && currentVersionNum > savedVersionNum) {
+    // 若先前在雲端尚未回傳時先入席（savedVersionNum === 0），首次收到雲端版本號時直接對齊而不登出
+    if (synced && savedVersionNum === 0 && localStorage.getItem(SESSION_PLAYER_ID_KEY)) {
+      localStorage.setItem(SESSION_VERSION_KEY, String(currentVersionNum));
+    }
+
+    if (synced && savedVersionNum > 0 && currentVersionNum > savedVersionNum) {
       localStorage.removeItem(SESSION_PLAYER_ID_KEY);
       localStorage.removeItem(SESSION_PLAYER_NAME_KEY);
       localStorage.removeItem(SESSION_SUBMITTED_KEY);
@@ -128,7 +135,7 @@ export const PlayerView: React.FC<PlayerViewProps> = ({ state, roomCode }) => {
     localStorage.setItem(SESSION_PLAYER_NAME_KEY, trimmed);
     localStorage.setItem(
       SESSION_VERSION_KEY,
-      String(state.sessionVersion || 1)
+      hasSyncedCloudMeta(roomCode) ? String(state.sessionVersion || 1) : '0'
     );
 
     setPlayerId(uid);
@@ -298,7 +305,9 @@ export const PlayerView: React.FC<PlayerViewProps> = ({ state, roomCode }) => {
         </div>
 
         <span className="text-[11px] font-bold px-2.5 py-0.5 rounded bg-xuan-bg border border-xuan-border text-xuan-inkLight shrink-0">
-          第 {currentDish.order} 道 · {currentDish.name.slice(0, 6)}
+          {state.stage === 'LOBBY'
+            ? '候宴入席中'
+            : `第 ${currentDish.order} 道 · ${currentDish.name.slice(0, 6)}`}
         </span>
       </header>
 
