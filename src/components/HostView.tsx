@@ -25,6 +25,8 @@ import {
   Play,
   Award,
   RotateCcw,
+  QrCode,
+  X,
 } from 'lucide-react';
 
 interface HostViewProps {
@@ -32,16 +34,9 @@ interface HostViewProps {
   isFirebase: boolean;
 }
 
-const MOCK_SCHOLAR_NAMES = [
-  '隨園門生', '東坡居士', '臨安山人', '金陵客', '錢塘漁者', '武夷道人',
-  '山家隱士', '蘇齋琴友', '西湖踏雪客', '姑蘇寒士', '揚州鹽商', '雲林逸士',
-  '簞瓢學士', '醉翁弟子', '茶山詩隱', '紫芝道者', '松陵樵子', '瀟湘行者',
-  '太白遺韻', '草堂留客', '青蓮遺生', '南澗清流', '玉川煮茗者', '秋水釣徒',
-  '南屏客', '曲院閒人', '虎跑採茶人', '平湖問津者', '孤山伴鶴', '白堤漫步者',
-];
-
 export const HostView: React.FC<HostViewProps> = ({ state, isFirebase }) => {
   const [qrCodeDataUrl, setQrCodeDataUrl] = useState<string>('');
+  const [showQrModal, setShowQrModal] = useState<boolean>(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [showAuthenticCompare, setShowAuthenticCompare] = useState<boolean>(false);
   const timerRef = useRef<number | null>(null);
@@ -247,86 +242,15 @@ export const HostView: React.FC<HostViewProps> = ({ state, isFirebase }) => {
 
   // ================= 主控操作函式 =================
 
-  // 載入／清除 100 位模擬食客（壓力測試用）
-  const handleToggleMockAudience = async () => {
-    const latest = getLatestRoomState(state.roomCode);
-    const currentCount = Object.keys(latest.players || {}).length;
-    if (currentCount >= 90) {
-      await pushFullRoomState(state.roomCode, {
-        ...latest,
-        players: {},
-        submissions: {},
-      });
-      showToast('已清空模擬入席名冊');
-      return;
-    }
-
-    const mockPlayers = { ...(latest.players || {}) };
-    for (let i = 1; i <= 100; i++) {
-      const id = `mock_guest_${i}`;
-      if (!mockPlayers[id]) {
-        const baseName = MOCK_SCHOLAR_NAMES[i % MOCK_SCHOLAR_NAMES.length];
-        mockPlayers[id] = {
-          id,
-          nickname: `${baseName}${i}號`,
-          joinedAt: Date.now() - i * 100,
-          lastActive: Date.now(),
-        };
-      }
-    }
-    await pushFullRoomState(state.roomCode, {
-      ...latest,
-      players: mockPlayers,
-    });
-    showToast('已載入 100 位模擬觀眾入席');
-  };
-
-  // 模擬全場百人於步驟 2 送出多選擺盤
-  const handleSimulateSubmissions = async () => {
-    const latest = getLatestRoomState(state.roomCode);
-    const players = Object.values(latest.players || {});
-    if (players.length === 0) {
-      showToast('目前尚無入席觀眾，請先於大廳載入模擬觀眾');
-      return;
-    }
-
-    const dishSubs: Record<string, PlayerSubmission> = {
-      ...(latest.submissions?.[currentDish.id] || {}),
+  // 按下 Esc 鍵可快速關閉 QR Code 彈窗
+  useEffect(() => {
+    if (!showQrModal) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setShowQrModal(false);
     };
-
-    const correctPool = currentDish.ingredients
-      .filter((i) => i.isCorrect)
-      .map((i) => i.id);
-    const wrongPool = currentDish.ingredients
-      .filter((i) => !i.isCorrect)
-      .map((i) => i.id);
-
-    players.forEach((p) => {
-      if (dishSubs[p.id]) return;
-      // 模擬真實觀眾：約 65% 傾向選出正確組合，35% 夾雜干擾項
-      const picked = new Set<string>();
-      while (picked.size < currentDish.requiredCount) {
-        const useCorrect = Math.random() < 0.68;
-        const pool = useCorrect ? correctPool : wrongPool;
-        const candidate = pool[Math.floor(Math.random() * pool.length)];
-        if (candidate) picked.add(candidate);
-      }
-      dishSubs[p.id] = {
-        playerId: p.id,
-        selectedIds: Array.from(picked),
-        submittedAt: Date.now(),
-      };
-    });
-
-    await pushFullRoomState(state.roomCode, {
-      ...latest,
-      submissions: {
-        ...(latest.submissions || {}),
-        [currentDish.id]: dishSubs,
-      },
-    });
-    showToast(`已完成 ${players.length} 位觀眾模擬擺盤提交`);
-  };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [showQrModal]);
 
   // 主持人直接於大螢幕手動點擊食材丟上盤子（支援方案 A 舉手與方案 B 代表）
   const handleToggleManualPlate = (ingredientId: string) => {
@@ -439,8 +363,13 @@ export const HostView: React.FC<HostViewProps> = ({ state, isFirebase }) => {
     }));
   };
 
-  // 隨時重新開始整場活動
+  // 隨時重新開始整場活動（加上二次確認，避免展演中途誤觸清空資料）
   const handleResetGame = async () => {
+    const confirmed = window.confirm(
+      '確定要重置整場展演並清空所有入席名冊與作答紀錄嗎？'
+    );
+    if (!confirmed) return;
+
     const latest = getLatestRoomState(state.roomCode);
     const nextVersion = (latest.sessionVersion || 1) + 1;
     const fresh = {
@@ -536,6 +465,16 @@ export const HostView: React.FC<HostViewProps> = ({ state, isFirebase }) => {
             </span>
           </div>
 
+          {/* 隨時顯示入席 QR Code（供中途重新掃碼或遲到同學加入） */}
+          <button
+            onClick={() => setShowQrModal(true)}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-xuan-paper hover:bg-xuan-bg text-xuan-ink hover:text-xuan-cinnabar border border-xuan-border transition font-bold cursor-pointer"
+            title="隨時顯示入席 QR Code（中途掃碼可自動接續原本紀錄）"
+          >
+            <QrCode className="w-3.5 h-3.5 text-xuan-cinnabar" />
+            <span>QR Code</span>
+          </button>
+
           {/* 重新開始 */}
           <button
             onClick={handleResetGame}
@@ -567,6 +506,60 @@ export const HostView: React.FC<HostViewProps> = ({ state, isFirebase }) => {
       {notice && (
         <div className="fixed top-16 right-6 z-50 bg-xuan-ink text-xuan-paper px-5 py-2.5 rounded-lg border border-xuan-gold shadow-paper text-xs font-bold tracking-wider animate-fade-in">
           {notice}
+        </div>
+      )}
+
+      {/* 右上角 QR Code 彈出視窗（活動中途隨時供同學重新掃碼入席） */}
+      {showQrModal && (
+        <div
+          className="fixed inset-0 z-50 bg-xuan-ink/55 backdrop-blur-sm flex items-center justify-center p-4 animate-fade-in"
+          onClick={() => setShowQrModal(false)}
+        >
+          <div
+            className="manuscript-frame p-6 md:p-8 rounded-xl max-w-sm w-full text-center space-y-5 relative"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              onClick={() => setShowQrModal(false)}
+              className="absolute top-3.5 right-3.5 p-1.5 rounded-lg bg-xuan-bg hover:bg-xuan-border/50 text-xuan-inkLight hover:text-xuan-ink transition cursor-pointer"
+              title="關閉視窗（Esc）"
+            >
+              <X className="w-4 h-4" />
+            </button>
+
+            <div className="space-y-1.5">
+              <span className="inline-block cinnabar-stamp px-3 py-0.5 text-xs rounded-sm">
+                中途入席掃碼
+              </span>
+              <h3 className="text-xl font-black tracking-[0.18em] text-xuan-ink pt-1">
+                掃描 QR Code 歸席
+              </h3>
+              <p className="text-xs text-xuan-inkLight">
+                若先前已入席，重新掃碼將自動恢復原本名號與作答紀錄
+              </p>
+            </div>
+
+            <div className="p-3 bg-xuan-card rounded-xl border-2 border-xuan-borderDark shadow-card inline-block">
+              {qrCodeDataUrl ? (
+                <img
+                  src={qrCodeDataUrl}
+                  alt="入席 QR Code"
+                  className="w-60 h-60 object-contain"
+                />
+              ) : (
+                <div className="w-60 h-60 flex items-center justify-center text-xuan-inkMuted text-xs">
+                  QR Code 載入中...
+                </div>
+              )}
+            </div>
+
+            <div className="text-xs font-bold text-xuan-inkLight">
+              目前全場已入席：
+              <span className="font-mono text-xuan-cinnabar text-sm ml-1">
+                {playerCount} 席
+              </span>
+            </div>
+          </div>
         </div>
       )}
 
@@ -623,13 +616,6 @@ export const HostView: React.FC<HostViewProps> = ({ state, isFirebase }) => {
                     {playerCount} 人
                   </span>
                 </div>
-
-                <button
-                  onClick={handleToggleMockAudience}
-                  className="px-3 py-1.5 rounded bg-xuan-bg hover:bg-xuan-border/40 text-xuan-inkLight border border-xuan-border text-xs font-bold transition cursor-pointer"
-                >
-                  {playerCount >= 90 ? '清空模擬名冊' : '載入模擬大軍（100 人）'}
-                </button>
               </div>
 
               {/* 席位名牌牆 */}
@@ -929,17 +915,10 @@ export const HostView: React.FC<HostViewProps> = ({ state, isFirebase }) => {
               </div>
 
               {/* 底部主控列 */}
-              <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-xuan-border">
-                <button
-                  onClick={handleSimulateSubmissions}
-                  className="px-4 py-2.5 rounded-lg bg-xuan-bg hover:bg-xuan-border/40 text-xuan-inkLight border border-xuan-border text-xs font-bold transition cursor-pointer"
-                >
-                  模擬百人提交擺盤
-                </button>
-
+              <div className="flex items-center justify-end pt-3 border-t border-xuan-border">
                 <button
                   onClick={handleLockPlate}
-                  className="flex-1 sm:flex-none px-7 py-3 rounded-lg bg-xuan-cinnabar hover:bg-xuan-cinnabarDark text-xuan-paper font-black text-sm md:text-base tracking-[0.18em] shadow-stamp flex items-center justify-center gap-2 transition cursor-pointer"
+                  className="w-full sm:w-auto px-8 py-3 rounded-lg bg-xuan-cinnabar hover:bg-xuan-cinnabarDark text-xuan-paper font-black text-sm md:text-base tracking-[0.18em] shadow-stamp flex items-center justify-center gap-2 transition cursor-pointer"
                 >
                   <Lock className="w-4 h-4" />
                   <span>

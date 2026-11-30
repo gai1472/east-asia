@@ -5,7 +5,6 @@ import { PlayerView } from './components/PlayerView';
 import {
   createInitialState,
   subscribeToRoom,
-  pushFullRoomState,
   isFirebaseActive,
 } from './services/gameSync';
 import { Smartphone, Monitor } from 'lucide-react';
@@ -15,6 +14,12 @@ export const App: React.FC = () => {
   const [roomCode, setRoomCode] = useState<string>('SONG-88');
   const [gameState, setGameState] = useState<GameState>(createInitialState('SONG-88'));
   const [isFirebase] = useState<boolean>(isFirebaseActive());
+
+  // 僅在本機開發環境顯示右下角主控／手機切換鈕，防止正式展演時觀眾誤觸進入大螢幕主控端
+  const isLocalDev =
+    typeof window !== 'undefined' &&
+    (window.location.hostname === 'localhost' ||
+      window.location.hostname === '127.0.0.1');
 
   // 解析 URL 參數
   useEffect(() => {
@@ -43,14 +48,6 @@ export const App: React.FC = () => {
       mode
     );
 
-    // 若大螢幕端初次載入且無本機存檔狀態，初始化房間
-    if (mode === 'host') {
-      const localKey = 'ancient_cuisine_game_state_v2_' + roomCode;
-      if (!localStorage.getItem(localKey)) {
-        pushFullRoomState(roomCode, createInitialState(roomCode));
-      }
-    }
-
     return () => unsubscribe();
   }, [roomCode, mode]);
 
@@ -62,44 +59,46 @@ export const App: React.FC = () => {
         <PlayerView state={gameState} roomCode={roomCode} />
       )}
 
-      {/* 桌面端排練切換鈕（低調浮動於右下角） */}
-      <div className="fixed bottom-3 right-3 z-40 flex items-center gap-1 p-1 rounded-full bg-xuan-paper/95 border border-xuan-border shadow-paper backdrop-blur-sm opacity-65 hover:opacity-100 transition">
-        <button
-          onClick={() => {
-            setMode('host');
-            const url = new URL(window.location.href);
-            url.searchParams.set('mode', 'host');
-            window.history.pushState({}, '', url.toString());
-          }}
-          className={`px-3 py-1.5 rounded-full text-xs font-bold flex items-center gap-1.5 transition cursor-pointer ${
-            mode === 'host'
-              ? 'bg-xuan-ink text-xuan-paper shadow-sm'
-              : 'text-xuan-inkLight hover:text-xuan-ink'
-          }`}
-          title="切換至大螢幕主控端"
-        >
-          <Monitor className="w-3.5 h-3.5" />
-          <span>大螢幕端</span>
-        </button>
+      {/* 本機單機排練專用切換鈕（正式部署於 GitHub Pages 時自動隱藏） */}
+      {isLocalDev && (
+        <div className="fixed bottom-3 right-3 z-40 flex items-center gap-1 p-1 rounded-full bg-xuan-paper/95 border border-xuan-border shadow-paper backdrop-blur-sm opacity-65 hover:opacity-100 transition">
+          <button
+            onClick={() => {
+              setMode('host');
+              const url = new URL(window.location.href);
+              url.searchParams.set('mode', 'host');
+              window.history.pushState({}, '', url.toString());
+            }}
+            className={`px-3 py-1.5 rounded-full text-xs font-bold flex items-center gap-1.5 transition cursor-pointer ${
+              mode === 'host'
+                ? 'bg-xuan-ink text-xuan-paper shadow-sm'
+                : 'text-xuan-inkLight hover:text-xuan-ink'
+            }`}
+            title="切換至大螢幕主控端"
+          >
+            <Monitor className="w-3.5 h-3.5" />
+            <span>大螢幕端</span>
+          </button>
 
-        <button
-          onClick={() => {
-            setMode('player');
-            const url = new URL(window.location.href);
-            url.searchParams.set('mode', 'player');
-            window.history.pushState({}, '', url.toString());
-          }}
-          className={`px-3 py-1.5 rounded-full text-xs font-bold flex items-center gap-1.5 transition cursor-pointer ${
-            mode === 'player'
-              ? 'bg-xuan-cinnabar text-xuan-paper shadow-sm'
-              : 'text-xuan-inkLight hover:text-xuan-ink'
-          }`}
-          title="切換至手機作答端"
-        >
-          <Smartphone className="w-3.5 h-3.5" />
-          <span>手機端</span>
-        </button>
-      </div>
+          <button
+            onClick={() => {
+              setMode('player');
+              const url = new URL(window.location.href);
+              url.searchParams.set('mode', 'player');
+              window.history.pushState({}, '', url.toString());
+            }}
+            className={`px-3 py-1.5 rounded-full text-xs font-bold flex items-center gap-1.5 transition cursor-pointer ${
+              mode === 'player'
+                ? 'bg-xuan-cinnabar text-xuan-paper shadow-sm'
+                : 'text-xuan-inkLight hover:text-xuan-ink'
+            }`}
+            title="切換至手機作答端"
+          >
+            <Smartphone className="w-3.5 h-3.5" />
+            <span>手機端</span>
+          </button>
+        </div>
+      )}
     </div>
   );
 };

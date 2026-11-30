@@ -63,16 +63,17 @@ export const PlayerView: React.FC<PlayerViewProps> = ({ state, roomCode }) => {
     return () => window.clearInterval(id);
   }, [state.stage, state.isPaused, currentDish.id]);
 
-  // 初始化或偵測新一場次重置（僅於雲端版本號嚴格大於本機版本時才清空重來）
+  // 初始化或偵測新一場次重置（改用 localStorage：滑掉分頁重開會完整保留原本名號與紀錄；
+  // 僅於主持人按下重置、雲端 sessionVersion 嚴格遞增時，才自動清空舊紀錄）
   useEffect(() => {
-    const savedVersionNum = Number(sessionStorage.getItem(SESSION_VERSION_KEY) || '0');
+    const savedVersionNum = Number(localStorage.getItem(SESSION_VERSION_KEY) || '0');
     const currentVersionNum = Number(state.sessionVersion || 1);
 
     if (savedVersionNum > 0 && currentVersionNum > savedVersionNum) {
-      sessionStorage.removeItem(SESSION_PLAYER_ID_KEY);
-      sessionStorage.removeItem(SESSION_PLAYER_NAME_KEY);
-      sessionStorage.removeItem(SESSION_SUBMITTED_KEY);
-      sessionStorage.setItem(SESSION_VERSION_KEY, String(currentVersionNum));
+      localStorage.removeItem(SESSION_PLAYER_ID_KEY);
+      localStorage.removeItem(SESSION_PLAYER_NAME_KEY);
+      localStorage.removeItem(SESSION_SUBMITTED_KEY);
+      localStorage.setItem(SESSION_VERSION_KEY, String(currentVersionNum));
       setPlayerId('');
       setNickname('');
       setIsJoined(false);
@@ -81,9 +82,9 @@ export const PlayerView: React.FC<PlayerViewProps> = ({ state, roomCode }) => {
       return;
     }
 
-    const savedId = sessionStorage.getItem(SESSION_PLAYER_ID_KEY);
-    const savedName = sessionStorage.getItem(SESSION_PLAYER_NAME_KEY);
-    const savedPlatesRaw = sessionStorage.getItem(SESSION_SUBMITTED_KEY);
+    const savedId = localStorage.getItem(SESSION_PLAYER_ID_KEY);
+    const savedName = localStorage.getItem(SESSION_PLAYER_NAME_KEY);
+    const savedPlatesRaw = localStorage.getItem(SESSION_SUBMITTED_KEY);
 
     if (savedPlatesRaw) {
       try {
@@ -93,16 +94,11 @@ export const PlayerView: React.FC<PlayerViewProps> = ({ state, roomCode }) => {
       }
     }
 
+    // 僅從本機恢復席次與紀錄，不在載入瞬間盲目覆寫雲端，避免舊場次幽靈帳號在重置後復活
     if (savedId && savedName && !isJoined) {
       setPlayerId(savedId);
       setNickname(savedName);
       setIsJoined(true);
-      registerPlayerInRoom(roomCode, {
-        id: savedId,
-        nickname: savedName,
-        joinedAt: Date.now(),
-        lastActive: Date.now(),
-      });
     }
   }, [roomCode, state.sessionVersion]);
 
@@ -128,9 +124,9 @@ export const PlayerView: React.FC<PlayerViewProps> = ({ state, roomCode }) => {
       playerId ||
       `guest_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
 
-    sessionStorage.setItem(SESSION_PLAYER_ID_KEY, uid);
-    sessionStorage.setItem(SESSION_PLAYER_NAME_KEY, trimmed);
-    sessionStorage.setItem(
+    localStorage.setItem(SESSION_PLAYER_ID_KEY, uid);
+    localStorage.setItem(SESSION_PLAYER_NAME_KEY, trimmed);
+    localStorage.setItem(
       SESSION_VERSION_KEY,
       String(state.sessionVersion || 1)
     );
@@ -180,7 +176,7 @@ export const PlayerView: React.FC<PlayerViewProps> = ({ state, roomCode }) => {
       [currentDish.id]: chosen,
     };
     setSubmittedPlates(nextMap);
-    sessionStorage.setItem(SESSION_SUBMITTED_KEY, JSON.stringify(nextMap));
+    localStorage.setItem(SESSION_SUBMITTED_KEY, JSON.stringify(nextMap));
 
     await submitPlateSelection(roomCode, currentDish.id, playerId, chosen);
     setIsSubmitting(false);
