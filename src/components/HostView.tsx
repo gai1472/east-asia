@@ -661,8 +661,8 @@ export const HostView: React.FC<HostViewProps> = ({ state, isFirebase }) => {
 
         {/* ===================== STAGE 1: DISH_INTRO（步驟 1 銜接：菜譜典籍封面） ===================== */}
         {state.stage === 'DISH_INTRO' && (
-          <div className="w-full max-w-5xl my-auto manuscript-frame p-6 md:p-10 rounded-xl space-y-8 animate-fade-in">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-xuan-border pb-4">
+          <div className="w-full max-w-6xl my-auto manuscript-frame p-6 md:p-8 rounded-xl space-y-5 animate-fade-in">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-xuan-border pb-3">
               <div className="flex items-center gap-3">
                 <span className="cinnabar-stamp px-3 py-0.5 text-xs rounded-sm">
                   第 {currentDish.order} 道 · 共 {ANCIENT_RECIPES.length} 道
@@ -676,8 +676,8 @@ export const HostView: React.FC<HostViewProps> = ({ state, isFirebase }) => {
               </div>
             </div>
 
-            <div className="flex flex-col md:flex-row items-center gap-8">
-              <div className="w-full md:w-5/12 aspect-square rounded-lg overflow-hidden border-2 border-xuan-borderDark shadow-card relative bg-xuan-bg">
+            <div className="flex flex-col md:flex-row items-start gap-6">
+              <div className="w-full md:w-4/12 aspect-square rounded-lg overflow-hidden border-2 border-xuan-borderDark shadow-card relative bg-xuan-bg shrink-0">
                 <img
                   src={currentDish.heroImage}
                   alt={currentDish.name}
@@ -688,39 +688,34 @@ export const HostView: React.FC<HostViewProps> = ({ state, isFirebase }) => {
                   }}
                 />
                 <div className="absolute bottom-3 left-3 px-3 py-1 rounded bg-xuan-paper/90 border border-xuan-border text-xs font-bold text-xuan-ink">
-                  {currentDish.bookTitle} 考證意象
+                  {currentDish.name}
                 </div>
               </div>
 
-              <div className="w-full md:w-7/12 space-y-5">
-                <div className="flex items-start justify-between gap-4">
-                  <div>
-                    <h2 className="text-3xl md:text-4xl font-black tracking-[0.15em] text-xuan-ink">
-                      {currentDish.name}
-                    </h2>
-                    <p className="text-xs text-xuan-cinnabar font-bold tracking-[0.2em] mt-1.5">
-                      典籍原著全文（與廚師所見相同）
-                    </p>
-                  </div>
-                  <div className="hidden sm:block vertical-rl text-xs tracking-[0.35em] text-xuan-inkMuted border-r border-xuan-border pr-2 py-1">
-                    {currentDish.bookTitle}
-                  </div>
+              <div className="w-full md:w-8/12 space-y-4">
+                <div>
+                  <h2 className="text-3xl md:text-4xl font-black tracking-[0.15em] text-xuan-ink">
+                    {currentDish.name}
+                  </h2>
+                  <p className="text-xs text-xuan-cinnabar font-bold tracking-[0.2em] mt-1">
+                    典籍原著全文（與廚師所見相同）
+                  </p>
                 </div>
 
-                <div className="p-5 rounded-lg bg-xuan-card border border-xuan-border text-xuan-ink text-sm md:text-base leading-relaxed whitespace-pre-line max-h-72 overflow-y-auto">
+                <div className="p-4 md:p-5 rounded-lg bg-xuan-card border border-xuan-border text-xuan-ink text-[13px] md:text-sm leading-relaxed whitespace-pre-line">
                   {currentDish.sourceStory}
                 </div>
 
-                <div className="p-4 rounded-lg bg-xuan-bg border-l-4 border-xuan-cinnabar text-xs md:text-sm text-xuan-inkLight leading-relaxed">
+                <div className="p-3.5 rounded-lg bg-xuan-bg border-l-4 border-xuan-cinnabar text-xs md:text-sm text-xuan-inkLight leading-relaxed">
                   由全場同學從 <strong>{currentDish.ingredients.length} 樣食材庫</strong>選擇 <strong>{currentDish.requiredCount} 樣</strong>丟上盤子，待下段影片播放完畢後揭曉。
                 </div>
               </div>
             </div>
 
-            <div className="pt-2">
+            <div className="pt-1">
               <button
                 onClick={handleStartSelecting}
-                className="w-full py-4 rounded-lg bg-xuan-cinnabar hover:bg-xuan-cinnabarDark text-xuan-paper font-black text-base tracking-[0.2em] shadow-stamp flex items-center justify-center gap-2 transition cursor-pointer"
+                className="w-full py-3.5 rounded-lg bg-xuan-cinnabar hover:bg-xuan-cinnabarDark text-xuan-paper font-black text-base tracking-[0.2em] shadow-stamp flex items-center justify-center gap-2 transition cursor-pointer"
               >
                 <span>進入選食材擺盤</span>
                 <ChevronRight className="w-5 h-5" />
