@@ -1284,9 +1284,9 @@ export const HostView: React.FC<HostViewProps> = ({ state, isFirebase }) => {
                   <div className="space-y-2 text-xs leading-relaxed flex-1">
                     <div className="flex items-center gap-1.5 font-black text-sm text-xuan-ink">
                       <BookOpen className="w-4 h-4 text-xuan-gold" />
-                      <span>原典總評與文化意涵</span>
+                      <span>文案解析</span>
                     </div>
-                    <p className="text-xuan-inkLight">
+                    <p className="text-xuan-inkLight whitespace-pre-line">
                       {currentDish.historicalFact}
                     </p>
                   </div>
