@@ -699,7 +699,7 @@ export const HostView: React.FC<HostViewProps> = ({ state, isFirebase }) => {
                       {currentDish.name}
                     </h2>
                     <p className="text-xs text-xuan-cinnabar font-bold tracking-[0.2em] mt-1.5">
-                      食譜淵源與步驟說明
+                      典籍原著全文（與廚師所見相同）
                     </p>
                   </div>
                   <div className="hidden sm:block vertical-rl text-xs tracking-[0.35em] text-xuan-inkMuted border-r border-xuan-border pr-2 py-1">
@@ -707,7 +707,7 @@ export const HostView: React.FC<HostViewProps> = ({ state, isFirebase }) => {
                   </div>
                 </div>
 
-                <div className="p-5 rounded-lg bg-xuan-card border border-xuan-border text-xuan-ink text-sm md:text-base leading-loose">
+                <div className="p-5 rounded-lg bg-xuan-card border border-xuan-border text-xuan-ink text-sm md:text-base leading-relaxed whitespace-pre-line max-h-72 overflow-y-auto">
                   {currentDish.sourceStory}
                 </div>
 
