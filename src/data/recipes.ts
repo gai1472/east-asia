@@ -2,7 +2,8 @@ import { Dish } from '../types/game';
 
 /**
  * 正式四道菜食譜資料庫（統一 8 選 4 規格，嚴格依古籍原典出題）
- * - sourceStory：僅保留與廚師相同之古文／日文原文，於步驟 1 菜譜封面顯示，避免劇透。
+ * - 每道菜 8 個選項之正解與干擾項位置皆已完全打散且各不相同，大螢幕與手機端順序一致。
+ * - sourceStory：僅保留古文／日文原文，於步驟 1 菜譜封面顯示，避免劇透。
  * - historicalFact / note：白話翻譯與文化考據解析，僅於步驟 4 統一開盤對答案時揭曉。
  */
 export const ANCIENT_RECIPES: Dish[] = [
@@ -25,7 +26,17 @@ export const ANCIENT_RECIPES: Dish[] = [
       '作法為先將紅豆蒸熟，與搗碎的白米（粳米）熬煮成粥，再用糯米粉捏成鳥蛋大小的圓丸（即今日韓國冬至紅豆粥之「새알심」）投入煮滾，最後拌入蜂蜜。冬至食赤豆粥，一則依《荊楚歲時記》驅避畏懼赤小豆之疫鬼，二則依《風土記》取紅豆之赤色象徵冬至陽氣萌動、迎接光明歸來。',
     failReason:
       '盤中混入了非原方之綠豆、黑糖、蓮子或陳皮。朝鮮《林園十六志》引《漢陽歲時記》明載須用赤豆、碎粳米、鳥卵狀糯米丸與蜂蜜，方合冬至驅邪迎陽之古法。',
+    // 正解分布位置：2, 4, 5, 8
     ingredients: [
+      {
+        id: 'd1-ing5',
+        name: '綠豆',
+        category: 'main',
+        icon: '綠',
+        image: './images/ing_d1_5_mungbean.jpg',
+        isCorrect: false,
+        note: '誤選：冬至取赤豆之紅色以「象色」迎陽並辟惡，原方並非綠豆。',
+      },
       {
         id: 'd1-ing1',
         name: '紅豆（赤豆）',
@@ -36,13 +47,13 @@ export const ANCIENT_RECIPES: Dish[] = [
         note: '正解：原典「烝赤豆」，先蒸熟熬粥，以紅豆之赤色象徵冬至陽氣萌動並驅避疫鬼。',
       },
       {
-        id: 'd1-ing2',
-        name: '白米（粳米）',
-        category: 'main',
-        icon: '米',
-        image: './images/ing_d1_2_rice.jpg',
-        isCorrect: true,
-        note: '正解：原典「碎粳米，熬作粥」，將白米略為搗碎與紅豆同熬，使粥身更加綿稠。',
+        id: 'd1-ing6',
+        name: '黑糖塊',
+        category: 'spice',
+        icon: '糖',
+        image: './images/ing_d1_6_brownsugar.jpg',
+        isCorrect: false,
+        note: '誤選：原典明寫「和蜜食之」，以蜂蜜入味而非黑糖塊。',
       },
       {
         id: 'd1-ing3',
@@ -54,31 +65,13 @@ export const ANCIENT_RECIPES: Dish[] = [
         note: '正解：原典「用糯米粉為鳥卵狀，投其中」，即今日韓國冬至紅豆粥的「새알심（鳥蛋芯）」。',
       },
       {
-        id: 'd1-ing4',
-        name: '蜂蜜',
-        category: 'liquid',
-        icon: '蜜',
-        image: './images/ing_d1_4_honey.jpg',
-        isCorrect: true,
-        note: '正解：原典明載「更煮沸，和蜜食之」，起鍋上桌前拌入蜂蜜調味。',
-      },
-      {
-        id: 'd1-ing5',
-        name: '綠豆',
+        id: 'd1-ing2',
+        name: '白米（粳米）',
         category: 'main',
-        icon: '綠',
-        image: './images/ing_d1_5_mungbean.jpg',
-        isCorrect: false,
-        note: '誤選：冬至取赤豆之紅色以「象色」迎陽並辟惡，原方並非綠豆。',
-      },
-      {
-        id: 'd1-ing6',
-        name: '黑糖塊',
-        category: 'spice',
-        icon: '糖',
-        image: './images/ing_d1_6_brownsugar.jpg',
-        isCorrect: false,
-        note: '誤選：原典明寫「和蜜食之」，以蜂蜜入味而非黑糖塊。',
+        icon: '米',
+        image: './images/ing_d1_2_rice.jpg',
+        isCorrect: true,
+        note: '正解：原典「碎粳米，熬作粥」，將白米略為搗碎與紅豆同熬，使粥身更加綿稠。',
       },
       {
         id: 'd1-ing7',
@@ -97,6 +90,15 @@ export const ANCIENT_RECIPES: Dish[] = [
         image: './images/ing_d1_8_chenpi.jpg',
         isCorrect: false,
         note: '誤選：陳皮為廣式紅豆沙常見配料，不見於朝鮮冬至赤豆粥原方。',
+      },
+      {
+        id: 'd1-ing4',
+        name: '蜂蜜',
+        category: 'liquid',
+        icon: '蜜',
+        image: './images/ing_d1_4_honey.jpg',
+        isCorrect: true,
+        note: '正解：原典明載「更煮沸，和蜜食之」，起鍋上桌前拌入蜂蜜調味。',
       },
     ],
   },
@@ -119,16 +121,8 @@ export const ANCIENT_RECIPES: Dish[] = [
       '1923 年日本裕仁皇太子訪臺御宴，大稻埕名店江山樓與東薈芳掌廚之「臺灣料理」上半席第六道即為雪白木耳。此菜為高雅鹹味清湯：將泡發燙熟的白木耳鋪於裹豆粉（太白粉）與醬油煮熟的雞肉薄片上，淋入淡金雞高湯並撒上細火腿絲，見證日治時期「臺灣料理」之東亞交會史。',
     failReason:
       '盤中誤選了冰糖紅棗、枸杞桂圓或黑木耳等甜品雜料。江山樓御宴上的雪白木耳為清淡講究之鹹味清湯，必配雞胸肉薄片、火腿絲與雞高湯豆粉醬油，絕非甜湯。',
+    // 正解分布位置：1, 4, 6, 7
     ingredients: [
-      {
-        id: 'd2-ing1',
-        name: '乾白木耳（銀耳）',
-        category: 'main',
-        icon: '銀',
-        image: './images/ing_d2_1_tremella.jpg',
-        isCorrect: true,
-        note: '正解：產於四川，潔白如燕窩被視為上品，泡水約三小時挑純分燙熟後鋪於雞肉上方。',
-      },
       {
         id: 'd2-ing2',
         name: '雞胸肉（薄片）',
@@ -137,24 +131,6 @@ export const ANCIENT_RECIPES: Dish[] = [
         image: './images/ing_d2_2_chicken.jpg',
         isCorrect: true,
         note: '正解：原典明言鹹料理通例與雞肉配合，切成薄片沾豆粉與醬油入高湯煮熟。',
-      },
-      {
-        id: 'd2-ing3',
-        name: '火腿（細長條）',
-        category: 'side',
-        icon: '腿',
-        image: './images/ing_d2_3_ham.jpg',
-        isCorrect: true,
-        note: '正解：原文「ハム」，切成細長絲，淋湯後撒於白木耳上方點綴提鮮。',
-      },
-      {
-        id: 'd2-ing4',
-        name: '雞高湯、豆粉與醬油',
-        category: 'liquid',
-        icon: '湯',
-        image: './images/ing_d2_4_broth.jpg',
-        isCorrect: true,
-        note: '正解：原文「スープ、豆粉、醤油」，用以幫雞肉裹粉入味、熬煮並淋面成清鮮淡金湯底。',
       },
       {
         id: 'd2-ing5',
@@ -175,6 +151,15 @@ export const ANCIENT_RECIPES: Dish[] = [
         note: '誤選：原典特重「雪白木耳」與燕窩並列之潔白上品，並非黑木耳。',
       },
       {
+        id: 'd2-ing1',
+        name: '乾白木耳（銀耳）',
+        category: 'main',
+        icon: '銀',
+        image: './images/ing_d2_1_tremella.jpg',
+        isCorrect: true,
+        note: '正解：產於四川，潔白如燕窩被視為上品，泡水約三小時挑純分燙熟後鋪於雞肉上方。',
+      },
+      {
         id: 'd2-ing7',
         name: '鮮蝦仁',
         category: 'main',
@@ -182,6 +167,24 @@ export const ANCIENT_RECIPES: Dish[] = [
         image: './images/ing_d2_7_shrimp.jpg',
         isCorrect: false,
         note: '誤選：原典材料僅載白木耳、雞肉、火腿、高湯、豆粉與醬油，未用蝦仁。',
+      },
+      {
+        id: 'd2-ing3',
+        name: '火腿（細長條）',
+        category: 'side',
+        icon: '腿',
+        image: './images/ing_d2_3_ham.jpg',
+        isCorrect: true,
+        note: '正解：原文「ハム」，切成細長絲，淋湯後撒於白木耳上方點綴提鮮。',
+      },
+      {
+        id: 'd2-ing4',
+        name: '雞高湯、豆粉與醬油',
+        category: 'liquid',
+        icon: '湯',
+        image: './images/ing_d2_4_broth.jpg',
+        isCorrect: true,
+        note: '正解：原文「スープ、豆粉、醤油」，用以幫雞肉裹粉入味、熬煮並淋面成清鮮淡金湯底。',
       },
       {
         id: 'd2-ing8',
@@ -213,7 +216,17 @@ export const ANCIENT_RECIPES: Dish[] = [
       '1643 年《料理物語》記載的江戶初期蕎麥麵並非現代的冰鎮冷麵配醬油，而是「熱軟麵沾溫熱味噌湯汁（煮貫）」！以味噌 1 比水 3 加柴魚熬成「煮貫」，兌入白蘿蔔汁，麵煮熟後以溫水輕洗、淋滾水加蓋保溫，佐柴魚片、蘿蔔泥、細蔥與山葵沾食。後世於除夕食用，取細長易斷象徵切斷厄運與長壽。',
     failReason:
       '受現代飲食印象影響，誤選了江戶中後期才普及的醬油冷沾汁、冰塊冷水、天婦羅或 1775 年後才出現的烤海苔絲，偏離 1643 年《料理物語》「熱麵沾味噌煮貫」之原典。',
+    // 正解分布位置：2, 3, 6, 8
     ingredients: [
+      {
+        id: 'd3-ing5',
+        name: '醬油柴魚冷沾汁',
+        category: 'liquid',
+        icon: '醬',
+        image: './images/ing_d3_5_soysauce.jpg',
+        isCorrect: false,
+        note: '誤選：關東醬油湯汁普及於江戶中後期，1643 年《料理物語》時代仍採味噌湯汁。',
+      },
       {
         id: 'd3-ing1',
         name: '蕎麥麵',
@@ -224,15 +237,6 @@ export const ANCIENT_RECIPES: Dish[] = [
         note: '正解：以米湯或溫水揉麵切條，大鍋多水煮熟後溫水輕洗並淋滾水保溫上桌。',
       },
       {
-        id: 'd3-ing2',
-        name: '味噌湯汁（煮貫）',
-        category: 'liquid',
-        icon: '噌',
-        image: './images/ing_d3_2_miso.jpg',
-        isCorrect: true,
-        note: '正解：1643 年江戶初期蕎麥麵與烏龍麵相同，以「味噌 1：水 3」熬煮溫熱味噌沾汁「煮貫」。',
-      },
-      {
         id: 'd3-ing3',
         name: '柴魚（花鰹）',
         category: 'spice',
@@ -240,24 +244,6 @@ export const ANCIENT_RECIPES: Dish[] = [
         image: './images/ing_d3_3_bonito.jpg',
         isCorrect: true,
         note: '正解：既放入味噌水中熬煮「煮貫」提鮮，亦以柴魚片（花鰹）作為佐料搭配沾食。',
-      },
-      {
-        id: 'd3-ing4',
-        name: '白蘿蔔（蘿蔔汁與泥）',
-        category: 'side',
-        icon: '蔔',
-        image: './images/ing_d3_4_daikon.jpg',
-        isCorrect: true,
-        note: '正解：原文「其上大根の汁加へ吉」，磨泥擠汁兌入煮貫，蘿蔔泥連同細蔥、山葵作佐料。',
-      },
-      {
-        id: 'd3-ing5',
-        name: '醬油柴魚冷沾汁',
-        category: 'liquid',
-        icon: '醬',
-        image: './images/ing_d3_5_soysauce.jpg',
-        isCorrect: false,
-        note: '誤選：關東醬油湯汁普及於江戶中後期，1643 年《料理物語》時代仍採味噌湯汁。',
       },
       {
         id: 'd3-ing6',
@@ -278,6 +264,15 @@ export const ANCIENT_RECIPES: Dish[] = [
         note: '誤選：天婦羅蕎麥為後世江戶庶民變體，1643 年原典僅配清雅佐料，無炸物。',
       },
       {
+        id: 'd3-ing2',
+        name: '味噌湯汁（煮貫）',
+        category: 'liquid',
+        icon: '噌',
+        image: './images/ing_d3_2_miso.jpg',
+        isCorrect: true,
+        note: '正解：1643 年江戶初期蕎麥麵與烏龍麵相同，以「味噌 1：水 3」熬煮溫熱味噌沾汁「煮貫」。',
+      },
+      {
         id: 'd3-ing8',
         name: '烤海苔絲',
         category: 'side',
@@ -285,6 +280,15 @@ export const ANCIENT_RECIPES: Dish[] = [
         image: './images/ing_d3_8_nori.jpg',
         isCorrect: false,
         note: '誤選：撒烤海苔之「花卷蕎麥」最早見於 1775 年文獻，晚於 1643 年原典百餘年。',
+      },
+      {
+        id: 'd3-ing4',
+        name: '白蘿蔔（蘿蔔汁與泥）',
+        category: 'side',
+        icon: '蔔',
+        image: './images/ing_d3_4_daikon.jpg',
+        isCorrect: true,
+        note: '正解：原文「其上大根の汁加へ吉」，磨泥擠汁兌入煮貫，蘿蔔泥連同細蔥、山葵作佐料。',
       },
     ],
   },
@@ -307,16 +311,8 @@ export const ANCIENT_RECIPES: Dish[] = [
       '南宋林洪記泉州紫帽山高人巧思：先將白梅（加工鹽漬梅子，非白梅花瓣）與檀香末（本次實作因食安考量省略）泡水和麵，擀成餛飩皮般薄片且不包餡，以五瓣梅花鐵鑿切花煮熟，過於清雞湯內。潔白麵片浮於清湯，宛如西湖孤山飛玉飄落，體現宋代文人將詩意化入日常餐桌之美學。',
     failReason:
       '盤中誤將「白梅」當作新鮮梅花花瓣，或誤作包肉餡餛飩、甜湯與重酸辣調味。原典乃以鹽漬梅子與檀香末泡水和麵切梅花薄片，置入清雞湯之清雅鹹味湯餅。',
+    // 正解分布位置：1, 3, 6, 8
     ingredients: [
-      {
-        id: 'd4-ing1',
-        name: '中筋麵粉（梅花薄片）',
-        category: 'main',
-        icon: '麵',
-        image: './images/ing_d4_1_flour.jpg',
-        isCorrect: true,
-        note: '正解：和麵擀成如餛飩皮般薄片（不包餡），以五出鐵鑿切出梅花形水煮。',
-      },
       {
         id: 'd4-ing2',
         name: '白梅（鹽漬梅子）',
@@ -327,24 +323,6 @@ export const ANCIENT_RECIPES: Dish[] = [
         note: '正解：原典「初浸白梅」，指古代加工鹽漬梅子泡水和麵提味，並非白色梅花花瓣。',
       },
       {
-        id: 'd4-ing3',
-        name: '檀香末',
-        category: 'spice',
-        icon: '檀',
-        image: './images/ing_d4_3_sandalwood.jpg',
-        isCorrect: true,
-        note: '正解：原典與白梅同浸水和麵增添幽香（備註：本次現代實作因食品安全考量予以外略）。',
-      },
-      {
-        id: 'd4-ing4',
-        name: '雞清湯（雞清汁）',
-        category: 'liquid',
-        icon: '湯',
-        image: './images/ing_d4_4_chickenbroth.jpg',
-        isCorrect: true,
-        note: '正解：原典「候煮熟，乃過於雞清汁內」，以清澈鮮美之雞清湯承托如玉梅花麵片。',
-      },
-      {
         id: 'd4-ing5',
         name: '新鮮白色梅花瓣',
         category: 'side',
@@ -352,6 +330,15 @@ export const ANCIENT_RECIPES: Dish[] = [
         image: './images/ing_d4_5_plumblossom.jpg',
         isCorrect: false,
         note: '誤選：最常見誤解！原典「白梅」為鹽漬加工梅子，梅花意象係以鐵鑿將麵皮切花呈現。',
+      },
+      {
+        id: 'd4-ing1',
+        name: '中筋麵粉（梅花薄片）',
+        category: 'main',
+        icon: '麵',
+        image: './images/ing_d4_1_flour.jpg',
+        isCorrect: true,
+        note: '正解：和麵擀成如餛飩皮般薄片（不包餡），以五出鐵鑿切出梅花形水煮。',
       },
       {
         id: 'd4-ing6',
@@ -372,6 +359,15 @@ export const ANCIENT_RECIPES: Dish[] = [
         note: '誤選：原典明載過於「雞清汁」內，為清雅鹹湯麵食，並非桂花甜湯。',
       },
       {
+        id: 'd4-ing4',
+        name: '雞清湯（雞清汁）',
+        category: 'liquid',
+        icon: '湯',
+        image: './images/ing_d4_4_chickenbroth.jpg',
+        isCorrect: true,
+        note: '正解：原典「候煮熟，乃過於雞清汁內」，以清澈鮮美之雞清湯承托如玉梅花麵片。',
+      },
+      {
         id: 'd4-ing8',
         name: '黑醋與辣椒油',
         category: 'liquid',
@@ -379,6 +375,15 @@ export const ANCIENT_RECIPES: Dish[] = [
         image: './images/ing_d4_8_chili_vinegar.jpg',
         isCorrect: false,
         note: '誤選：重酸重辣有違南宋《山家清供》清幽高潔之文人雅趣，且宋代尚未傳入辣椒。',
+      },
+      {
+        id: 'd4-ing3',
+        name: '檀香末',
+        category: 'spice',
+        icon: '檀',
+        image: './images/ing_d4_3_sandalwood.jpg',
+        isCorrect: true,
+        note: '正解：原典與白梅同浸水和麵增添幽香（備註：本次現代實作因食品安全考量予以外略）。',
       },
     ],
   },

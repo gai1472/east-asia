@@ -97,20 +97,73 @@ export const HostView: React.FC<HostViewProps> = ({ state, isFirebase }) => {
   const totalSubmissions = submissionList.length;
   const playerCount = Object.keys(state.players || {}).length;
 
-  const voteCounts = useMemo(() => {
+  // 統計得票數與「達到目前票數的時間戳」（供同票時依先達票數者優先排序）
+  const { voteCounts, reachedAt } = useMemo(() => {
     const counts: Record<string, number> = {};
+    const timestamps: Record<string, number> = {};
     currentDish.ingredients.forEach((ing) => {
       counts[ing.id] = 0;
+      timestamps[ing.id] = Number.MAX_SAFE_INTEGER;
     });
-    submissionList.forEach((sub) => {
+
+    // 依提交時間由早到晚處理，確保先達到該票數之食材擁有較早的時間戳
+    const sortedSubs = [...submissionList].sort(
+      (a, b) => (a.submittedAt || 0) - (b.submittedAt || 0)
+    );
+    sortedSubs.forEach((sub) => {
       (sub.selectedIds || []).forEach((id) => {
         if (counts[id] !== undefined) {
           counts[id] += 1;
+          timestamps[id] = sub.submittedAt || Date.now();
         }
       });
     });
-    return counts;
+    return { voteCounts: counts, reachedAt: timestamps };
   }, [currentDish, submissionList]);
+
+  // 依票數由高至低排序；同票時依「先達該票數者優先」排序
+  const rankedIngredients = useMemo(() => {
+    return [...currentDish.ingredients].sort((a, b) => {
+      const diff = (voteCounts[b.id] || 0) - (voteCounts[a.id] || 0);
+      if (diff !== 0) return diff;
+      return (reachedAt[a.id] || Number.MAX_SAFE_INTEGER) - (reachedAt[b.id] || Number.MAX_SAFE_INTEGER);
+    });
+  }, [currentDish, voteCounts, reachedAt]);
+
+  // 偵測第 N 名與第 N+1 名是否出現同票（僅於自動多數決且有投票時觸發）
+  const tieInfo = useMemo(() => {
+    if (
+      state.stage !== 'SELECTING' ||
+      (state.manualPlatedIds && state.manualPlatedIds.length > 0) ||
+      totalSubmissions === 0
+    ) {
+      return null;
+    }
+    const cutoffIdx = currentDish.requiredCount - 1;
+    const cutoffItem = rankedIngredients[cutoffIdx];
+    const nextItem = rankedIngredients[cutoffIdx + 1];
+    if (!cutoffItem || !nextItem) return null;
+
+    const cutoffVotes = voteCounts[cutoffItem.id] || 0;
+    const nextVotes = voteCounts[nextItem.id] || 0;
+    if (cutoffVotes > 0 && cutoffVotes === nextVotes) {
+      const tiedNames = rankedIngredients
+        .filter((ing) => (voteCounts[ing.id] || 0) === cutoffVotes)
+        .map((ing) => ing.name);
+      return {
+        votes: cutoffVotes,
+        tiedNames,
+      };
+    }
+    return null;
+  }, [
+    state.stage,
+    state.manualPlatedIds,
+    totalSubmissions,
+    currentDish.requiredCount,
+    rankedIngredients,
+    voteCounts,
+  ]);
 
   // 決定目前大盤上呈現的食材（若主持人有手動點擊擺盤則優先，否則取全場得票最高前 N 樣）
   const activePlatedIds: string[] = useMemo(() => {
@@ -124,8 +177,7 @@ export const HostView: React.FC<HostViewProps> = ({ state, isFirebase }) => {
       return state.manualPlatedIds;
     }
     if (totalSubmissions === 0) return [];
-    return [...currentDish.ingredients]
-      .sort((a, b) => (voteCounts[b.id] || 0) - (voteCounts[a.id] || 0))
+    return rankedIngredients
       .filter((ing) => (voteCounts[ing.id] || 0) > 0)
       .slice(0, currentDish.requiredCount)
       .map((ing) => ing.id);
@@ -135,6 +187,7 @@ export const HostView: React.FC<HostViewProps> = ({ state, isFirebase }) => {
     state.manualPlatedIds,
     currentDish,
     totalSubmissions,
+    rankedIngredients,
     voteCounts,
   ]);
 
@@ -246,24 +299,27 @@ export const HostView: React.FC<HostViewProps> = ({ state, isFirebase }) => {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [showQrModal]);
 
-  // 主持人直接於大螢幕手動點擊食材丟上盤子（支援方案 A 舉手與方案 B 代表）
+  // 主持人直接於大螢幕手動點擊食材丟上盤子或替換（若原本為多數決狀態，先承接目前盤面再增刪，方便同票裁定）
   const handleToggleManualPlate = (ingredientId: string) => {
     if (state.stage !== 'SELECTING') return;
     updateRoomMetaAtomic(state.roomCode, (prev) => {
-      const currentList = [...(prev.manualPlatedIds || [])];
-      const existsIdx = currentList.indexOf(ingredientId);
+      const baseList =
+        prev.manualPlatedIds && prev.manualPlatedIds.length > 0
+          ? [...prev.manualPlatedIds]
+          : [...activePlatedIds];
+      const existsIdx = baseList.indexOf(ingredientId);
       if (existsIdx >= 0) {
-        currentList.splice(existsIdx, 1);
+        baseList.splice(existsIdx, 1);
       } else {
-        if (currentList.length >= currentDish.requiredCount) {
-          showToast(`盤面已達本道菜上限（${currentDish.requiredCount} 樣），請先移除再選`);
+        if (baseList.length >= currentDish.requiredCount) {
+          showToast(`盤面已滿 ${currentDish.requiredCount} 樣，請先點擊已入盤項目移出再改選`);
           return prev;
         }
-        currentList.push(ingredientId);
+        baseList.push(ingredientId);
       }
       return {
         ...prev,
-        manualPlatedIds: currentList,
+        manualPlatedIds: baseList,
       };
     });
   };
@@ -779,8 +835,14 @@ export const HostView: React.FC<HostViewProps> = ({ state, isFirebase }) => {
                 dishTitle={currentDish.name}
               />
 
-              {/* 盤面來源切換與全場提交進度 */}
+              {/* 盤面來源切換、同票提示與全場提交進度 */}
               <div className="w-full space-y-2.5 pt-2 border-t border-xuan-border">
+                {tieInfo && (
+                  <div className="p-2.5 rounded-lg bg-xuan-cinnabar/10 border border-xuan-cinnabar/50 text-[11px] text-xuan-cinnabar font-bold leading-relaxed">
+                    同票提示：第 {currentDish.requiredCount} 名出現 {tieInfo.votes} 票同票（{tieInfo.tiedNames.join('、')}），目前依「先達票數者」暫入盤；主持人可直接點擊右側已入盤項目移出並改選裁定。
+                  </div>
+                )}
+
                 <div className="flex items-center justify-between text-xs">
                   <span className="text-xuan-inkLight font-bold">
                     盤面來源：
