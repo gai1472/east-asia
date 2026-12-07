@@ -38,7 +38,6 @@ export const HostView: React.FC<HostViewProps> = ({ state, isFirebase }) => {
   const [qrCodeDataUrl, setQrCodeDataUrl] = useState<string>('');
   const [showQrModal, setShowQrModal] = useState<boolean>(false);
   const [notice, setNotice] = useState<string | null>(null);
-  const [showAuthenticCompare, setShowAuthenticCompare] = useState<boolean>(false);
   const timerRef = useRef<number | null>(null);
 
   const currentDish: Dish =
@@ -64,11 +63,6 @@ export const HostView: React.FC<HostViewProps> = ({ state, isFirebase }) => {
       .then(setQrCodeDataUrl)
       .catch(console.error);
   }, [state.roomCode]);
-
-  // 切換菜餚時重置成菜對照切換狀態
-  useEffect(() => {
-    setShowAuthenticCompare(false);
-  }, [state.currentDishIndex, state.stage]);
 
   // 步驟 2 倒數計時器（本機每秒精準遞減，每 5 秒同步一次雲端秒數，時間到自動封盤）
   useEffect(() => {
@@ -698,7 +692,7 @@ export const HostView: React.FC<HostViewProps> = ({ state, isFirebase }) => {
                     {currentDish.name}
                   </h2>
                   <p className="text-xs text-xuan-cinnabar font-bold tracking-[0.2em] mt-1">
-                    典籍原著全文（與廚師所見相同）
+                    典籍原著全文
                   </p>
                 </div>
 
@@ -1208,15 +1202,11 @@ export const HostView: React.FC<HostViewProps> = ({ state, isFirebase }) => {
                   </div>
                 )}
 
-                {/* 成菜實體品貌與歷史講評 */}
+                {/* 典籍正宗品貌與文化解析 */}
                 <div className="p-4 rounded-xl bg-xuan-card border border-xuan-border flex flex-col sm:flex-row items-center gap-4">
                   <div className="w-full sm:w-36 h-36 rounded-lg overflow-hidden border border-xuan-borderDark shrink-0 relative bg-xuan-bg">
                     <img
-                      src={
-                        revealMetrics.isPlateSuccess || showAuthenticCompare
-                          ? currentDish.finalDishPhoto
-                          : currentDish.failedDishPhoto
-                      }
+                      src={currentDish.finalDishPhoto}
                       alt={currentDish.name}
                       className="w-full h-full object-cover"
                       referrerPolicy="no-referrer"
@@ -1225,34 +1215,18 @@ export const HostView: React.FC<HostViewProps> = ({ state, isFirebase }) => {
                       }}
                     />
                     <div className="absolute bottom-1.5 left-1.5 px-2 py-0.5 rounded bg-xuan-ink/85 text-xuan-paper text-[10px] font-bold">
-                      {revealMetrics.isPlateSuccess || showAuthenticCompare
-                        ? '典籍正宗品貌'
-                        : '本次選材翻車貌'}
+                      典籍正宗品貌
                     </div>
                   </div>
 
                   <div className="space-y-2 text-xs leading-relaxed flex-1">
                     <div className="flex items-center gap-1.5 font-black text-sm text-xuan-ink">
                       <BookOpen className="w-4 h-4 text-xuan-gold" />
-                      <span>原典總評</span>
+                      <span>原典總評與文化意涵</span>
                     </div>
                     <p className="text-xuan-inkLight">
-                      {revealMetrics.isPlateSuccess
-                        ? currentDish.historicalFact
-                        : currentDish.failReason}
+                      {currentDish.historicalFact}
                     </p>
-                    {!revealMetrics.isPlateSuccess && (
-                      <button
-                        onClick={() =>
-                          setShowAuthenticCompare(!showAuthenticCompare)
-                        }
-                        className="text-xs font-bold text-xuan-cinnabar underline cursor-pointer"
-                      >
-                        {showAuthenticCompare
-                          ? '切換回翻車實體照'
-                          : '點擊對照：典籍正宗成菜照'}
-                      </button>
-                    )}
                   </div>
                 </div>
               </div>
