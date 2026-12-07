@@ -51,6 +51,8 @@ export interface PlayerSubmission {
   playerId: string;
   selectedIds: string[];
   submittedAt: number;
+  /** 該道菜作答耗時（秒，精準至小數第一位），同分時以總耗時較短者勝出 */
+  elapsedSeconds?: number;
 }
 
 export interface DishLockRecord {

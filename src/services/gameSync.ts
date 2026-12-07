@@ -33,7 +33,7 @@ export function createInitialState(roomCode: string): GameState {
     submissions: {},
     manualPlatedIds: [],
     lockedRecords: {},
-    timerSeconds: 60,
+    timerSeconds: 45,
     isPaused: false,
   };
 }
@@ -499,12 +499,17 @@ export async function submitPlateSelection(
   roomCode: string,
   dishId: string,
   playerId: string,
-  selectedIds: string[]
+  selectedIds: string[],
+  elapsedSeconds?: number
 ): Promise<void> {
   const submission: PlayerSubmission = {
     playerId,
     selectedIds,
     submittedAt: Date.now(),
+    elapsedSeconds:
+      typeof elapsedSeconds === 'number'
+        ? Math.round(elapsedSeconds * 10) / 10
+        : undefined,
   };
 
   const latest = getLatestRoomState(roomCode);

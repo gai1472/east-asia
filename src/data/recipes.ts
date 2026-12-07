@@ -1,10 +1,10 @@
 import { Dish } from '../types/game';
 
 /**
- * 正式四道菜食譜資料庫（統一 8 選 4 規格，嚴格依古籍原典出題）
- * - 每道菜 8 個選項之正解與干擾項位置皆已完全打散且各不相同，大螢幕與手機端順序一致。
- * - sourceStory：僅保留古文／日文原文，於步驟 1 菜譜封面顯示，避免劇透。
- * - historicalFact / note：白話翻譯與文化考據解析，僅於步驟 4 統一開盤對答案時揭曉。
+ * 正式四道菜食譜資料庫（統一 8 選 4、每題 45 秒、選項名稱無括弧提示）
+ * - 每道菜 8 個選項之正解與干擾項位置皆已完全打散且各不相同。
+ * - sourceStory：維持古文／日文原文一字不改，於題目頁與選材頁供對照。
+ * - historicalFact / note：文案解析與逐項考據，僅於步驟 4 統一開盤對答案時揭曉。
  */
 export const ANCIENT_RECIPES: Dish[] = [
   {
@@ -19,9 +19,9 @@ export const ANCIENT_RECIPES: Dish[] = [
     failedDishPhoto: './images/d1_failed_dish.jpg',
     sourceStory:
       '〔赤豆粥方〕\n烝赤豆，碎粳米，熬作粥。用糯米粉為鳥卵狀，投其中，更煮沸，和蜜食之。是日，潑豆粥於門板以辟惡。\n\n案：宗懍《荊楚歲時記》：「共工氏有不才子，以冬至死為疫鬼，畏赤小豆，故冬至日作赤豆粥以禳之。」\n案：《風土記》：「天正日南黃鍾踐長。是日，始牙動，為饘粥以養幼。俗尚以赤豆為糜，所以象色也。」此說為正。\n——《漢陽歲時記》',
-    promptText: '請從下列 8 樣候選食材中，選出符合《林園十六志》赤豆粥方之 4 樣組合放入盤中：',
+    promptText: '請從下列 8 樣候選食材中，選出符合第 1 道典籍原文之 4 樣組合放入盤中：',
     requiredCount: 4,
-    timeLimit: 60,
+    timeLimit: 45,
     historicalFact:
       '【出處】徐有榘《林園十六志·鼎俎志》「冬至節時」\n【白話翻譯】先把紅豆蒸熟，再把白米弄碎一起煮成粥；用糯米粉捏成鳥蛋大小的圓丸放進粥裡煮滾，拌入蜂蜜即可食用。冬至這天還要把豆粥潑在門板上驅邪。編者引《荊楚歲時記》說明疫鬼怕紅豆之習俗，又引《風土記》指出冬至陽氣萌動、以紅豆之紅象徵陽氣，認為此說為正。\n【重要字詞】烝（蒸）、粳米（白米）、鳥卵狀（韓國冬至紅豆粥的「새알심」）、辟惡／禳（驅邪消災）、象色（以紅象徵陽氣）。',
     failReason:
@@ -39,7 +39,7 @@ export const ANCIENT_RECIPES: Dish[] = [
       },
       {
         id: 'd1-ing1',
-        name: '紅豆（赤豆）',
+        name: '紅豆',
         category: 'main',
         icon: '豆',
         image: './images/ing_d1_1_azuki.jpg',
@@ -57,7 +57,7 @@ export const ANCIENT_RECIPES: Dish[] = [
       },
       {
         id: 'd1-ing3',
-        name: '糯米粉（鳥卵圓丸）',
+        name: '糯米粉',
         category: 'side',
         icon: '丸',
         image: './images/ing_d1_3_tangyuan.jpg',
@@ -66,7 +66,7 @@ export const ANCIENT_RECIPES: Dish[] = [
       },
       {
         id: 'd1-ing2',
-        name: '白米（粳米）',
+        name: '白米',
         category: 'main',
         icon: '米',
         image: './images/ing_d1_2_rice.jpg',
@@ -114,9 +114,9 @@ export const ANCIENT_RECIPES: Dish[] = [
     failedDishPhoto: './images/d2_failed_dish.jpg',
     sourceStory:
       '四、雪白木耳\n雪白木耳は泗川の産で燕窩と同様に真白いほど上品なものとされてゐる料理には甜鹹共に用ゐられてゐるが甘い料理は燕窩の料理法と大差なく鹹料理の方は通例鶏肉等と配合されて拵へられるものだがこの場合両方とも互に作用されて一層美味なものである\n（名称）雪白木耳（キクラゲ）\n（材料）雪白木耳三匁、スープ、ハム、鶏肉、豆粉、醤油の各適量\n（組立）一、使用前に雪白木耳を清水にて約三時間ぐらゐ浸す…沸騰中の湯に約五分間許り浸す…沸騰したスープを加へて［味合ひを附けておく］\n二、鶏肉を薄く、ハムを細長く切つておく\n（仕上）鶏肉に豆粉、醤油をつけ適宜のスープにて煮沸した後容器に撈出し、組立済みの雪白木耳をその上に入れて右のスープを上からかけハムをその上に散らして卓に上す',
-    promptText: '請從下列 8 樣候選食材中，選出符合 1927 年江山樓〈雪白木耳〉原典之 4 樣組合放入盤中：',
+    promptText: '請從下列 8 樣候選食材中，選出符合第 2 道典籍原文之 4 樣組合放入盤中：',
     requiredCount: 4,
-    timeLimit: 60,
+    timeLimit: 45,
     historicalFact:
       '【出處】江山樓主人述〈臺灣料理の話（三）〉，《臺灣日日新報》1927/12/12\n【中文翻譯】雪白木耳產於四川，和燕窩一樣潔白，甜鹹兩用；鹹料理通例與雞肉配合，滋味更佳。材料為白木耳三匁（約 11 公克），高湯、火腿、雞肉、豆粉、醬油各適量。白木耳泡水約三小時、燙約五分鐘再淋滾高湯入味；雞肉切薄片沾豆粉與醬油入高湯煮滾撈至碗中，鋪上白木耳、淋高湯、最後撒細長火腿絲上桌。\n【重要字詞】匁（1 匁約 3.75 公克）、スープ（高湯）、ハム（火腿）、豆粉（太白粉）、組立（前置處理）、仕上（最後組合）。',
     failReason:
@@ -125,7 +125,7 @@ export const ANCIENT_RECIPES: Dish[] = [
     ingredients: [
       {
         id: 'd2-ing2',
-        name: '雞胸肉（薄片）',
+        name: '雞胸肉',
         category: 'main',
         icon: '雞',
         image: './images/ing_d2_2_chicken.jpg',
@@ -152,7 +152,7 @@ export const ANCIENT_RECIPES: Dish[] = [
       },
       {
         id: 'd2-ing1',
-        name: '乾白木耳（銀耳）',
+        name: '乾白木耳',
         category: 'main',
         icon: '銀',
         image: './images/ing_d2_1_tremella.jpg',
@@ -170,7 +170,7 @@ export const ANCIENT_RECIPES: Dish[] = [
       },
       {
         id: 'd2-ing3',
-        name: '火腿（細長條）',
+        name: '火腿',
         category: 'side',
         icon: '腿',
         image: './images/ing_d2_3_ham.jpg',
@@ -209,9 +209,9 @@ export const ANCIENT_RECIPES: Dish[] = [
     failedDishPhoto: './images/d1_failed_dish.jpg',
     sourceStory:
       'めしのとり湯にてこね候て吉。又はぬる湯にても又豆腐をすり水にてこね申事もあり。玉をちいさうしてよし。ゆで湯すくなきは悪しく候。煮へ候てから、いかきにてすくひ、ぬる湯の中へ入れさらりと洗ひ、さて笊に入煮へ湯をかけ、蓋をしてさめぬやうに又水けのなきやうにして出してよし。汁はうどん同前。其上大根の汁加へ吉。花鰹・おろし・あさつきの類、又からし・わさびも加へよし。',
-    promptText: '請從下列 8 樣候選食材中，選出符合 1643 年《料理物語》蕎麥麵原典之 4 樣組合放入盤中：',
+    promptText: '請從下列 8 樣候選食材中，選出符合第 3 道典籍原文之 4 樣組合放入盤中：',
     requiredCount: 4,
-    timeLimit: 60,
+    timeLimit: 45,
     historicalFact:
       '【出處】《料理物語》，寬永二十年（1643 年）刊\n【原文翻譯】用煮飯撈起的米湯揉麵最好，也可用溫水或磨豆腐的水；麵團搓小團，煮麵的水不能少。煮好用竹簍撈起，在溫水中輕輕洗過，再放進竹簍淋滾水，蓋上蓋子不讓它變冷並瀝乾後上桌。湯汁和烏龍麵一樣（味噌 1：水 3 加柴魚熬煮之「煮貫」），再加白蘿蔔汁；佐料用柴魚片、蘿蔔泥、淺蔥，也可加芥末、山葵。\n【文化重點】1643 年原典為熱麵沾味噌湯汁，關東醬油湯汁普及於江戶中後期；除夕食用象徵切斷厄運與長壽。',
     failReason:
@@ -220,12 +220,12 @@ export const ANCIENT_RECIPES: Dish[] = [
     ingredients: [
       {
         id: 'd3-ing5',
-        name: '醬油柴魚冷沾汁',
-        category: 'liquid',
-        icon: '醬',
-        image: './images/ing_d3_5_soysauce.jpg',
+        name: '溫泉蛋',
+        category: 'side',
+        icon: '蛋',
+        image: './images/ing_d3_5_onsen_egg.jpg',
         isCorrect: false,
-        note: '誤選：關東醬油湯汁普及於江戶中後期，1643 年《料理物語》時代仍採味噌湯汁。',
+        note: '誤選：1643 年《料理物語》原文佐料僅載柴魚片、蘿蔔泥、淺蔥與芥末／山葵，並未搭配蛋類。',
       },
       {
         id: 'd3-ing1',
@@ -238,12 +238,12 @@ export const ANCIENT_RECIPES: Dish[] = [
       },
       {
         id: 'd3-ing3',
-        name: '柴魚（花鰹）',
+        name: '柴魚',
         category: 'spice',
         icon: '鰹',
         image: './images/ing_d3_3_bonito.jpg',
         isCorrect: true,
-        note: '正解：既放入味噌水中熬煮「煮貫」提鮮，亦以柴魚片（花鰹）作為佐料搭配沾食。',
+        note: '正解：原文明載「花鰹」，既用於熬煮湯汁提鮮，亦以柴魚片作為佐料搭配沾食。',
       },
       {
         id: 'd3-ing6',
@@ -265,12 +265,12 @@ export const ANCIENT_RECIPES: Dish[] = [
       },
       {
         id: 'd3-ing2',
-        name: '味噌湯汁（煮貫）',
-        category: 'liquid',
-        icon: '噌',
-        image: './images/ing_d3_2_miso.jpg',
+        name: '細蔥',
+        category: 'side',
+        icon: '蔥',
+        image: './images/d1_q4_scallions.jpg',
         isCorrect: true,
-        note: '正解：1643 年江戶初期蕎麥麵與烏龍麵相同，以「味噌 1：水 3」熬煮溫熱味噌沾汁「煮貫」。',
+        note: '正解：原文明載佐料含「あさつき（淺蔥）」，本次實作以細蔥代替搭配沾食。',
       },
       {
         id: 'd3-ing8',
@@ -283,7 +283,7 @@ export const ANCIENT_RECIPES: Dish[] = [
       },
       {
         id: 'd3-ing4',
-        name: '白蘿蔔（蘿蔔汁與泥）',
+        name: '白蘿蔔',
         category: 'side',
         icon: '蔔',
         image: './images/ing_d3_4_daikon.jpg',
@@ -304,9 +304,9 @@ export const ANCIENT_RECIPES: Dish[] = [
     failedDishPhoto: './images/d2_failed_dish.jpg',
     sourceStory:
       '泉之紫帽山有高人，嘗作此供。初浸白梅、檀香末水和麵，作餛飩皮，每一疊用五出鐵鑿如梅花樣者，鑿取之。候煮熟，乃過於雞清汁內，每客止二百餘花，可想一食亦不為梅。\n後留玉堂元剛亦有詩：「恍如孤山下，飛玉浮西湖。」',
-    promptText: '請從下列 8 樣候選食材中，選出符合南宋《山家清供》〈梅花湯餅〉原典之 4 樣組合放入盤中：',
+    promptText: '請從下列 8 樣候選食材中，選出符合第 4 道典籍原文之 4 樣組合放入盤中：',
     requiredCount: 4,
-    timeLimit: 60,
+    timeLimit: 45,
     historicalFact:
       '【出處】南宋・林洪《山家清供》〈梅花湯餅〉\n【白話翻譯】泉州紫帽山有位高人曾做過這道料理：先將白梅和檀香末泡在水中（本次實作考量食安省略檀香末），用浸泡水和麵，擀成餛飩皮般的薄片疊起，以五瓣梅花形鐵鑿切出花形，煮熟後放入雞清湯中，每位客人便有兩百多朵小花。留元剛作詩形容：「恍如孤山下，飛玉浮西湖。」\n【重要字詞】白梅（加工鹽漬梅子，非白色梅花）、湯餅（水煮麵食）、餛飩皮（薄麵皮，不包餡）、五出鐵鑿（五瓣梅花切模）、雞清汁（清雞湯）。',
     failReason:
@@ -315,7 +315,7 @@ export const ANCIENT_RECIPES: Dish[] = [
     ingredients: [
       {
         id: 'd4-ing2',
-        name: '白梅（鹽漬梅子）',
+        name: '白梅',
         category: 'spice',
         icon: '梅',
         image: './images/ing_d4_2_umeboshi.jpg',
@@ -333,7 +333,7 @@ export const ANCIENT_RECIPES: Dish[] = [
       },
       {
         id: 'd4-ing1',
-        name: '中筋麵粉（梅花薄片）',
+        name: '中筋麵粉',
         category: 'main',
         icon: '麵',
         image: './images/ing_d4_1_flour.jpg',
@@ -360,7 +360,7 @@ export const ANCIENT_RECIPES: Dish[] = [
       },
       {
         id: 'd4-ing4',
-        name: '雞清湯（雞清汁）',
+        name: '雞清湯',
         category: 'liquid',
         icon: '湯',
         image: './images/ing_d4_4_chickenbroth.jpg',
