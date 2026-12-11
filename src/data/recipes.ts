@@ -324,12 +324,12 @@ export const ANCIENT_RECIPES: Dish[] = [
       },
       {
         id: 'd4-ing5',
-        name: '新鮮白色梅花瓣',
-        category: 'side',
-        icon: '花',
-        image: './images/ing_d4_5_plumblossom.jpg',
+        name: '糯米粉',
+        category: 'main',
+        icon: '糯',
+        image: './images/ing_d1_3_tangyuan.jpg',
         isCorrect: false,
-        note: '誤選：最常見誤解！原典「白梅」為鹽漬加工梅子，梅花意象係以鐵鑿將麵皮切花呈現。',
+        note: '誤選：古代「湯餅」為小麥麵粉製成之水煮麵食，須以中筋麵粉擀成餛飩皮般薄片切花，非糯米粉。',
       },
       {
         id: 'd4-ing1',
