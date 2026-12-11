@@ -632,8 +632,8 @@ export const HostView: React.FC<HostViewProps> = ({ state, isFirebase }) => {
                 <h2 className="text-4xl md:text-5xl font-black tracking-[0.2em] text-xuan-ink pt-1">
                   百客赴宴
                 </h2>
-                <p className="text-sm md:text-base text-xuan-inkLight tracking-wider">
-                  請以手機相機掃描下方碼紋，自訂名號即可入席參與選材
+                <p className="text-sm md:text-base text-xuan-inkLight tracking-wider whitespace-nowrap">
+                  請以手機相機掃描下方碼紋，自訂名號即可入席參與
                 </p>
               </div>
 
