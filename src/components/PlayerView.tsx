@@ -277,13 +277,13 @@ export const PlayerView: React.FC<PlayerViewProps> = ({ state, roomCode }) => {
             <h1 className="text-3xl font-black tracking-[0.2em] text-xuan-ink">
               東亞食驗室
             </h1>
-            <p className="text-sm text-xuan-inkLight leading-relaxed">
+            <p className="text-base text-xuan-inkLight leading-relaxed">
               請題寫您的名號或姓名以領帖入席
             </p>
           </div>
 
           <div className="space-y-2 text-left">
-            <label className="block text-sm font-bold text-xuan-inkLight tracking-widest">
+            <label className="block text-base font-bold text-xuan-inkLight tracking-widest">
               賓客名號
             </label>
             <input
@@ -294,13 +294,13 @@ export const PlayerView: React.FC<PlayerViewProps> = ({ state, roomCode }) => {
               maxLength={14}
               required
               autoFocus
-              className="w-full px-4 py-3.5 rounded-lg bg-xuan-card border-2 border-xuan-border focus:border-xuan-cinnabar focus:outline-none text-xuan-ink font-bold text-lg"
+              className="w-full px-4 py-3.5 rounded-lg bg-xuan-card border-2 border-xuan-border focus:border-xuan-cinnabar focus:outline-none text-xuan-ink font-bold text-xl"
             />
           </div>
 
           <button
             type="submit"
-            className="w-full py-4 rounded-lg bg-xuan-cinnabar hover:bg-xuan-cinnabarDark text-xuan-paper font-black text-lg tracking-[0.25em] shadow-stamp transition cursor-pointer"
+            className="w-full py-4 rounded-lg bg-xuan-cinnabar hover:bg-xuan-cinnabarDark text-xuan-paper font-black text-xl tracking-[0.25em] shadow-stamp transition cursor-pointer"
           >
             領帖入席
           </button>
@@ -342,7 +342,7 @@ export const PlayerView: React.FC<PlayerViewProps> = ({ state, roomCode }) => {
                 setNameInput(nickname);
                 setIsEditingName(true);
               }}
-              className="flex items-center gap-1.5 text-base font-black text-xuan-ink truncate"
+              className="flex items-center gap-1.5 text-lg font-black text-xuan-ink truncate"
             >
               <span className="truncate">{nickname}</span>
               <Edit3 className="w-4 h-4 text-xuan-inkMuted shrink-0" />
@@ -350,7 +350,7 @@ export const PlayerView: React.FC<PlayerViewProps> = ({ state, roomCode }) => {
           )}
         </div>
 
-        <span className="text-xs font-bold px-2.5 py-1 rounded bg-xuan-bg border border-xuan-border text-xuan-inkLight shrink-0">
+        <span className="text-sm font-bold px-3 py-1 rounded bg-xuan-bg border border-xuan-border text-xuan-inkLight shrink-0">
           {state.stage === 'LOBBY'
             ? '候宴入席中'
             : state.stage === 'REVEAL_ANSWERS'
@@ -383,16 +383,16 @@ export const PlayerView: React.FC<PlayerViewProps> = ({ state, roomCode }) => {
         {state.stage === 'DISH_INTRO' && (
           <div className="manuscript-frame p-5 rounded-xl space-y-4 animate-fade-in">
             <div className="flex items-center justify-between border-b border-xuan-border pb-3">
-              <span className="cinnabar-stamp px-3 py-0.5 text-xs rounded-sm">
+              <span className="cinnabar-stamp px-3 py-1 text-sm rounded-sm">
                 第 {currentDish.order} 道
               </span>
-              <span className="text-sm font-black text-xuan-ink flex items-center gap-1.5">
-                <BookOpen className="w-4 h-4 text-xuan-cinnabar" />
+              <span className="text-base font-black text-xuan-ink flex items-center gap-1.5">
+                <BookOpen className="w-5 h-5 text-xuan-cinnabar" />
                 <span>典籍原著全文</span>
               </span>
             </div>
 
-            <div className="p-4 rounded-lg bg-xuan-card border border-xuan-border text-xuan-ink text-base leading-relaxed whitespace-pre-line font-semibold">
+            <div className="p-4 rounded-lg bg-xuan-card border border-xuan-border text-xuan-ink text-lg leading-loose whitespace-pre-line font-semibold">
               {currentDish.sourceStory}
             </div>
           </div>
@@ -400,24 +400,24 @@ export const PlayerView: React.FC<PlayerViewProps> = ({ state, roomCode }) => {
 
         {/* ===================== 步驟 2：SELECTING（手機端可展開原文對照＋大字選材） ===================== */}
         {state.stage === 'SELECTING' && (
-          <div className="space-y-3.5 animate-fade-in">
-            <div className="manuscript-frame p-4 rounded-xl space-y-2">
+          <div className="space-y-4 animate-fade-in">
+            <div className="manuscript-frame p-4 rounded-xl space-y-2.5">
               <div className="flex items-center justify-between">
-                <span className="text-sm font-bold text-xuan-cinnabar tracking-widest">
+                <span className="text-base font-bold text-xuan-cinnabar tracking-widest">
                   步驟 2 · 第 {currentDish.order} 道選材
                 </span>
-                <div className="flex items-center gap-1.5 text-base font-mono font-black text-xuan-ink">
-                  <Clock className="w-4 h-4 text-xuan-cinnabar" />
+                <div className="flex items-center gap-1.5 text-lg font-mono font-black text-xuan-ink">
+                  <Clock className="w-5 h-5 text-xuan-cinnabar" />
                   <span>{displayTimer} 秒</span>
                 </div>
               </div>
-              <h2 className="text-lg font-black text-xuan-ink leading-snug">
+              <h2 className="text-xl font-black text-xuan-ink leading-snug">
                 請選出 {currentDish.requiredCount} 樣食材放入盤中
               </h2>
-              <div className="flex items-center justify-between text-sm text-xuan-inkLight pt-0.5">
+              <div className="flex items-center justify-between text-base text-xuan-inkLight pt-0.5">
                 <span>
                   目前進度：
-                  <strong className="font-mono text-xuan-cinnabar text-base ml-1">
+                  <strong className="font-mono text-xuan-cinnabar text-lg ml-1">
                     {isPlateSubmitted
                       ? currentDish.requiredCount
                       : draftSelectedIds.length}{' '}
@@ -427,21 +427,21 @@ export const PlayerView: React.FC<PlayerViewProps> = ({ state, roomCode }) => {
                 <button
                   type="button"
                   onClick={() => setShowTextRef(!showTextRef)}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-xuan-bg border border-xuan-borderDark text-xs font-bold text-xuan-ink cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-xuan-bg border border-xuan-borderDark text-sm font-bold text-xuan-ink cursor-pointer"
                 >
-                  <BookOpen className="w-3.5 h-3.5 text-xuan-cinnabar" />
+                  <BookOpen className="w-4 h-4 text-xuan-cinnabar" />
                   <span>{showTextRef ? '收合原文' : '對照原文'}</span>
                   {showTextRef ? (
-                    <ChevronUp className="w-3.5 h-3.5" />
+                    <ChevronUp className="w-4 h-4" />
                   ) : (
-                    <ChevronDown className="w-3.5 h-3.5" />
+                    <ChevronDown className="w-4 h-4" />
                   )}
                 </button>
               </div>
 
               {/* 可展開之典籍原文對照卡 */}
               {showTextRef && (
-                <div className="mt-2 p-3.5 rounded-lg bg-xuan-card border border-xuan-border text-xuan-ink text-sm leading-relaxed whitespace-pre-line font-semibold max-h-56 overflow-y-auto animate-fade-in">
+                <div className="mt-2 p-4 rounded-lg bg-xuan-card border border-xuan-border text-xuan-ink text-base leading-relaxed whitespace-pre-line font-semibold max-h-64 overflow-y-auto animate-fade-in">
                   {currentDish.sourceStory}
                 </div>
               )}
@@ -449,11 +449,11 @@ export const PlayerView: React.FC<PlayerViewProps> = ({ state, roomCode }) => {
 
             {isPlateSubmitted ? (
               <div className="manuscript-frame p-6 rounded-xl text-center space-y-4 animate-fade-in">
-                <div className="inline-block cinnabar-stamp px-5 py-1.5 text-xl rounded-sm animate-stamp-drop">
+                <div className="inline-block cinnabar-stamp px-5 py-1.5 text-2xl rounded-sm animate-stamp-drop">
                   已封盤送出
                 </div>
                 {submittedTimes[currentDish.id] && (
-                  <div className="text-sm font-mono font-bold text-xuan-gold">
+                  <div className="text-base font-mono font-bold text-xuan-gold">
                     本題作答耗時：{submittedTimes[currentDish.id].toFixed(1)} 秒
                   </div>
                 )}
@@ -463,7 +463,7 @@ export const PlayerView: React.FC<PlayerViewProps> = ({ state, roomCode }) => {
                     return ing ? (
                       <span
                         key={id}
-                        className="px-3.5 py-1.5 rounded bg-xuan-bg border border-xuan-borderDark text-sm font-bold text-xuan-ink"
+                        className="px-4 py-2 rounded bg-xuan-bg border border-xuan-borderDark text-base font-bold text-xuan-ink"
                       >
                         {ing.name}
                       </span>
@@ -486,7 +486,7 @@ export const PlayerView: React.FC<PlayerViewProps> = ({ state, roomCode }) => {
                         type="button"
                         disabled={isFull}
                         onClick={() => handleToggleIngredient(ing.id)}
-                        className={`p-3.5 rounded-xl border-2 text-left transition flex flex-col items-center text-center gap-2 relative ${
+                        className={`p-3.5 rounded-xl border-2 text-left transition flex flex-col items-center text-center gap-2.5 relative ${
                           isSelected
                             ? 'bg-xuan-paper border-xuan-cinnabar shadow-card'
                             : isFull
@@ -496,7 +496,7 @@ export const PlayerView: React.FC<PlayerViewProps> = ({ state, roomCode }) => {
                       >
                         {isSelected && (
                           <div className="absolute top-2 right-2 w-6 h-6 rounded-full bg-xuan-cinnabar text-xuan-paper flex items-center justify-center shadow-sm">
-                            <Check className="w-3.5 h-3.5" />
+                            <Check className="w-4 h-4" />
                           </div>
                         )}
 
@@ -518,7 +518,7 @@ export const PlayerView: React.FC<PlayerViewProps> = ({ state, roomCode }) => {
                           )}
                         </div>
 
-                        <span className="text-sm font-black text-xuan-ink leading-tight">
+                        <span className="text-base font-black text-xuan-ink leading-snug">
                           {ing.name}
                         </span>
                       </button>
@@ -533,7 +533,7 @@ export const PlayerView: React.FC<PlayerViewProps> = ({ state, roomCode }) => {
                     isSubmitting
                   }
                   onClick={handleSubmitPlate}
-                  className={`w-full py-4 rounded-xl font-black text-lg tracking-[0.2em] transition flex items-center justify-center gap-2 ${
+                  className={`w-full py-4 rounded-xl font-black text-xl tracking-[0.2em] transition flex items-center justify-center gap-2 ${
                     draftSelectedIds.length === currentDish.requiredCount
                       ? 'bg-xuan-cinnabar hover:bg-xuan-cinnabarDark text-xuan-paper shadow-stamp'
                       : 'bg-xuan-border/60 text-xuan-inkMuted cursor-not-allowed'
@@ -636,17 +636,17 @@ export const PlayerView: React.FC<PlayerViewProps> = ({ state, roomCode }) => {
         {state.stage === 'REVEAL_ANSWERS' && (
           <div className="space-y-4 animate-fade-in">
             <div className="manuscript-frame p-5 rounded-xl text-center space-y-2">
-              <div className="text-sm font-bold text-xuan-gold tracking-[0.15em]">
+              <div className="text-base font-bold text-xuan-gold tracking-[0.15em]">
                 第 {currentDish.order} 道：【{currentDish.name}】
               </div>
-              <h2 className="text-2xl font-black text-xuan-ink">
+              <h2 className="text-3xl font-black text-xuan-ink">
                 命中{' '}
                 <span className="text-xuan-jade font-mono text-4xl">
                   {personalReveal.hitCount}
                 </span>{' '}
                 / {currentDish.requiredCount} 樣
               </h2>
-              <p className="text-sm text-xuan-inkLight">
+              <p className="text-base text-xuan-inkLight">
                 {personalReveal.hitCount === currentDish.requiredCount
                   ? '全數命中！深得古籍飲食精髓！'
                   : personalReveal.hitCount >=
@@ -658,7 +658,7 @@ export const PlayerView: React.FC<PlayerViewProps> = ({ state, roomCode }) => {
 
             {personalReveal.picked.length > 0 && (
               <div className="manuscript-frame p-4 rounded-xl space-y-3">
-                <div className="text-sm font-black text-xuan-ink tracking-wider">
+                <div className="text-base font-black text-xuan-ink tracking-wider">
                   您選擇的盤中食材：
                 </div>
                 {personalReveal.picked.map((id) => {
@@ -667,18 +667,18 @@ export const PlayerView: React.FC<PlayerViewProps> = ({ state, roomCode }) => {
                   return (
                     <div
                       key={id}
-                      className={`p-3.5 rounded-lg border text-sm space-y-1 ${
+                      className={`p-4 rounded-lg border text-base space-y-1.5 ${
                         ing.isCorrect
                           ? 'bg-xuan-jade/10 border-xuan-jade'
                           : 'bg-xuan-cinnabar/5 border-xuan-cinnabar/50'
                       }`}
                     >
                       <div className="flex items-center justify-between">
-                        <span className="font-black text-base text-xuan-ink">
+                        <span className="font-black text-lg text-xuan-ink">
                           {ing.name}
                         </span>
                         <span
-                          className={`inline-flex items-center gap-1 font-bold ${
+                          className={`inline-flex items-center gap-1 font-bold text-base ${
                             ing.isCorrect
                               ? 'text-xuan-jade'
                               : 'text-xuan-cinnabar'
@@ -686,12 +686,12 @@ export const PlayerView: React.FC<PlayerViewProps> = ({ state, roomCode }) => {
                         >
                           {ing.isCorrect ? (
                             <>
-                              <CheckCircle2 className="w-4 h-4" />
+                              <CheckCircle2 className="w-5 h-5" />
                               <span>正解</span>
                             </>
                           ) : (
                             <>
-                              <XCircle className="w-4 h-4" />
+                              <XCircle className="w-5 h-5" />
                               <span>誤選</span>
                             </>
                           )}
@@ -707,16 +707,16 @@ export const PlayerView: React.FC<PlayerViewProps> = ({ state, roomCode }) => {
             )}
 
             {personalReveal.missed.length > 0 && (
-              <div className="manuscript-frame p-4 rounded-xl space-y-2.5">
-                <div className="text-sm font-black text-xuan-cinnabar tracking-wider">
+              <div className="manuscript-frame p-4 rounded-xl space-y-3">
+                <div className="text-base font-black text-xuan-cinnabar tracking-wider">
                   遺珠補遺（原典正宗食材）：
                 </div>
                 {personalReveal.missed.map((ing) => (
                   <div
                     key={ing.id}
-                    className="p-3 rounded-lg bg-xuan-bg border border-dashed border-xuan-borderDark text-sm space-y-1"
+                    className="p-3.5 rounded-lg bg-xuan-bg border border-dashed border-xuan-borderDark text-base space-y-1"
                   >
-                    <div className="font-black text-base text-xuan-ink">
+                    <div className="font-black text-lg text-xuan-ink">
                       {ing.name}
                     </div>
                     <p className="text-xuan-inkLight leading-relaxed">
@@ -733,23 +733,23 @@ export const PlayerView: React.FC<PlayerViewProps> = ({ state, roomCode }) => {
         {state.stage === 'LEADERBOARD' && (
           <div className="manuscript-frame p-7 rounded-xl text-center space-y-4 animate-fade-in">
             <Award className="w-12 h-12 mx-auto text-xuan-cinnabar" />
-            <div className="inline-block cinnabar-stamp px-4 py-1 text-sm rounded-sm">
+            <div className="inline-block cinnabar-stamp px-4 py-1 text-base rounded-sm">
               展演圓滿落幕
             </div>
             <h2 className="text-3xl font-black text-xuan-ink">{nickname}</h2>
-            <div className="space-y-1">
-              <p className="text-base text-xuan-inkLight">
+            <div className="space-y-1.5">
+              <p className="text-lg text-xuan-inkLight">
                 累計命中{' '}
-                <strong className="font-mono text-3xl text-xuan-jade mx-1">
+                <strong className="font-mono text-4xl text-xuan-jade mx-1">
                   {cumulativeStats.totalHits}
                 </strong>{' '}
                 樣正宗食材
               </p>
-              <p className="text-sm font-mono font-bold text-xuan-gold">
+              <p className="text-base font-mono font-bold text-xuan-gold">
                 四道菜累計作答總耗時：{cumulativeStats.totalTimeSec.toFixed(1)} 秒
               </p>
             </div>
-            <p className="text-sm text-xuan-inkMuted">
+            <p className="text-base text-xuan-inkMuted">
               請觀賞大螢幕揭曉本場食神金榜總排名
             </p>
           </div>
