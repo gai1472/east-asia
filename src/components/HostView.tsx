@@ -287,20 +287,62 @@ export const HostView: React.FC<HostViewProps> = ({ state, isFirebase }) => {
         id: player.id,
         nickname: player.nickname,
         totalHits,
-        totalTimeSec: Math.round(totalTimeSec * 10) / 10,
+        totalTimeSec: Math.round(totalTimeSec * 100) / 100,
         answeredDishes,
       };
     });
 
-    return scoreRows
+    const sorted = scoreRows
       .filter((r) => r.answeredDishes > 0 || Object.keys(playersMap).length <= 12)
       .sort((a, b) => {
         if (b.totalHits !== a.totalHits) return b.totalHits - a.totalHits;
         if (a.answeredDishes === 0 && b.answeredDishes > 0) return 1;
         if (b.answeredDishes === 0 && a.answeredDishes > 0) return -1;
         return a.totalTimeSec - b.totalTimeSec;
-      })
-      .slice(0, 12);
+      });
+
+    // 標準競賽並列名次制（同分同秒並列相同名次，下一名跳號，例如 1, 1, 3）
+    const ranked = sorted.map((row, i) => {
+      let rank = i + 1;
+      if (i > 0) {
+        const prev = sorted[i - 1];
+        if (
+          row.totalHits === prev.totalHits &&
+          row.totalTimeSec === prev.totalTimeSec &&
+          row.answeredDishes === prev.answeredDishes
+        ) {
+          // 往前找到同組第一筆之索引 + 1
+          let firstIdx = i - 1;
+          while (
+            firstIdx > 0 &&
+            sorted[firstIdx - 1].totalHits === row.totalHits &&
+            sorted[firstIdx - 1].totalTimeSec === row.totalTimeSec &&
+            sorted[firstIdx - 1].answeredDishes === row.answeredDishes
+          ) {
+            firstIdx -= 1;
+          }
+          rank = firstIdx + 1;
+        }
+      }
+      const sameAsPrev =
+        i > 0 &&
+        sorted[i - 1].totalHits === row.totalHits &&
+        sorted[i - 1].totalTimeSec === row.totalTimeSec &&
+        sorted[i - 1].answeredDishes === row.answeredDishes;
+      const sameAsNext =
+        i + 1 < sorted.length &&
+        sorted[i + 1].totalHits === row.totalHits &&
+        sorted[i + 1].totalTimeSec === row.totalTimeSec &&
+        sorted[i + 1].answeredDishes === row.answeredDishes;
+
+      return {
+        ...row,
+        rank,
+        isTied: sameAsPrev || sameAsNext,
+      };
+    });
+
+    return ranked.slice(0, 12);
   }, [state.players, state.submissions]);
 
   // ================= 主控操作函式 =================
@@ -1313,16 +1355,16 @@ export const HostView: React.FC<HostViewProps> = ({ state, isFirebase }) => {
                 本場食神金榜
               </h2>
               <p className="text-sm md:text-base text-xuan-inkLight">
-                依累計命中正宗食材數排序；同分者以四道菜累計總作答耗時較短者勝出
+                依累計命中正宗食材數排序；同分者以四道菜累計總作答耗時（精確至 0.01 秒）較短者勝出，同分同秒則並列名次
               </p>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-left">
-              {leaderboard.map((row, idx) => (
+              {leaderboard.map((row) => (
                 <div
                   key={row.id}
                   className={`p-4 rounded-xl border-2 flex items-center justify-between gap-3 ${
-                    idx < 3
+                    row.rank <= 3
                       ? 'bg-xuan-bg border-xuan-gold shadow-sm'
                       : 'bg-xuan-card border-xuan-border'
                   }`}
@@ -1330,27 +1372,34 @@ export const HostView: React.FC<HostViewProps> = ({ state, isFirebase }) => {
                   <div className="flex items-center gap-3.5 min-w-0">
                     <span
                       className={`w-9 h-9 rounded-full flex items-center justify-center font-mono font-black text-base shrink-0 ${
-                        idx === 0
+                        row.rank === 1
                           ? 'bg-xuan-cinnabar text-xuan-paper'
-                          : idx === 1
+                          : row.rank === 2
                           ? 'bg-xuan-gold text-xuan-paper'
-                          : idx === 2
+                          : row.rank === 3
                           ? 'bg-xuan-jade text-xuan-paper'
                           : 'bg-xuan-bg text-xuan-inkLight border border-xuan-border'
                       }`}
                     >
-                      {idx + 1}
+                      {row.rank}
                     </span>
-                    <span className="font-black text-lg text-xuan-ink truncate">
-                      {row.nickname}
-                    </span>
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span className="font-black text-lg text-xuan-ink truncate">
+                        {row.nickname}
+                      </span>
+                      {row.isTied && (
+                        <span className="px-2 py-0.5 rounded bg-xuan-gold/15 border border-xuan-gold/50 text-xuan-gold text-xs font-bold shrink-0">
+                          並列
+                        </span>
+                      )}
+                    </div>
                   </div>
                   <div className="text-right shrink-0">
                     <div className="text-base font-mono font-black text-xuan-jade">
                       命中 {row.totalHits} 樣
                     </div>
                     <div className="text-xs font-mono font-bold text-xuan-inkMuted">
-                      總耗時 {row.totalTimeSec.toFixed(1)} 秒
+                      總耗時 {row.totalTimeSec.toFixed(2)} 秒
                     </div>
                   </div>
                 </div>

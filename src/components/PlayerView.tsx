@@ -180,7 +180,7 @@ export const PlayerView: React.FC<PlayerViewProps> = ({ state, roomCode }) => {
     });
   };
 
-  // 送出擺盤並記錄精準作答秒數（小數點後一位）
+  // 送出擺盤並記錄精準作答秒數（小數點後兩位，0.01 秒精度）
   const handleSubmitPlate = async () => {
     if (
       state.stage !== 'SELECTING' ||
@@ -195,8 +195,8 @@ export const PlayerView: React.FC<PlayerViewProps> = ({ state, roomCode }) => {
     const elapsedRaw = (Date.now() - selectingEnteredAtRef.current) / 1000;
     const elapsedSeconds =
       Math.round(
-        Math.min(currentDish.timeLimit, Math.max(0.1, elapsedRaw)) * 10
-      ) / 10;
+        Math.min(currentDish.timeLimit, Math.max(0.01, elapsedRaw)) * 100
+      ) / 100;
 
     const chosen = [...draftSelectedIds];
     const nextMap = {
@@ -256,7 +256,7 @@ export const PlayerView: React.FC<PlayerViewProps> = ({ state, roomCode }) => {
     });
     return {
       totalHits,
-      totalTimeSec: Math.round(totalTimeSec * 10) / 10,
+      totalTimeSec: Math.round(totalTimeSec * 100) / 100,
     };
   }, [submittedPlates, submittedTimes, state.submissions, playerId]);
 
@@ -454,7 +454,7 @@ export const PlayerView: React.FC<PlayerViewProps> = ({ state, roomCode }) => {
                 </div>
                 {submittedTimes[currentDish.id] && (
                   <div className="text-base font-mono font-bold text-xuan-gold">
-                    本題作答耗時：{submittedTimes[currentDish.id].toFixed(1)} 秒
+                    本題作答耗時：{submittedTimes[currentDish.id].toFixed(2)} 秒
                   </div>
                 )}
                 <div className="flex flex-wrap justify-center gap-2 pt-1">
@@ -746,7 +746,7 @@ export const PlayerView: React.FC<PlayerViewProps> = ({ state, roomCode }) => {
                 樣正宗食材
               </p>
               <p className="text-base font-mono font-bold text-xuan-gold">
-                四道菜累計作答總耗時：{cumulativeStats.totalTimeSec.toFixed(1)} 秒
+                四道菜累計作答總耗時：{cumulativeStats.totalTimeSec.toFixed(2)} 秒
               </p>
             </div>
             <p className="text-base text-xuan-inkMuted">

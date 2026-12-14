@@ -508,7 +508,7 @@ export async function submitPlateSelection(
     submittedAt: Date.now(),
     elapsedSeconds:
       typeof elapsedSeconds === 'number'
-        ? Math.round(elapsedSeconds * 10) / 10
+        ? Math.round(elapsedSeconds * 100) / 100
         : undefined,
   };
 
